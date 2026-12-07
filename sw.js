@@ -1,7 +1,7 @@
 // English for Engineers — Service Worker: يخزّن ملفات التطبيق والدروس
 // على الهاتف من أول زيارة، فتفتح الدروس حتى بدون نت. نسخة مُرقّمة:
 // عند تحديث التطبيق غيّر رقم النسخة هنا فيحذف القديم ويخزّن الجديد.
-const CACHE_NAME = "ea-v12";
+const CACHE_NAME = "ea-v13";
 const FILES = ["./", "index.html", "styles.css", "app.js", "app2.js", "app2b.js", "app3.js", "app3b.js", "app4.js", "app5.js", "app6.js", "app7.js", "app8.js", "content.js", "config.js", "icon.svg", "icon-192.png", "icon-512.png", "manifest.json"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((c) => Promise.all(FILES.map((f) => c.add(f).catch(() => {})))).catch(() => {}));
@@ -11,8 +11,13 @@ self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))).catch(() => {}));
   self.clients.claim();
 });
+// يخزّن ملفات التطبيق فقط (نفس المصدر). طلبات Supabase وأي جهة خارجية
+// تمر للشبكة مباشرة دون تخزين — وإلا يبقى التطبيق يعرض إجابات قديمة
+// مخزّنة (كما حدث 7 ديسمبر: لوحة الأدمن ظلت تعرض طلبات مرفوضة ولا
+// تُظهر الجديد، لأن رد profiles كان مخزّناً من أول جلب).
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
+  if (new URL(e.request.url).origin !== self.location.origin) return;
   e.respondWith(
     caches.match(e.request).then((r) => r || fetch(e.request).then((res) => {
       const copy = res.clone();
