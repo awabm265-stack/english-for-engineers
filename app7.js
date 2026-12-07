@@ -431,9 +431,9 @@ if (typeof EA_DRAWER_FNS !== "undefined") {
   EA_DRAWER_FNS.push(function () {
     return [
       { title: "أهدافي وتقدمي", items: [
-        { name: "🤝 درس مشترك مع صديق", route: "r7-joint" },
-        { name: "🏁 سباق القواعد", route: "r7-grammar-race" },
-        { name: "🔥 الأكثر طلباً", route: "r7-popular" }
+        { ico: "🤝", nav: "r7-joint", name: "درس مشترك مع صديق", desc: "تتقدمان فيه سوا" },
+        { ico: "🏁", nav: "r7-grammar-race", name: "سباق القواعد", desc: "60 ثانية ضد الوقت" },
+        { ico: "🔥", nav: "r7-popular", name: "الأكثر طلباً", desc: "الدروس الأكثر لعباً" }
       ] }
     ];
   });

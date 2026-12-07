@@ -858,29 +858,29 @@ if (typeof EA_DRAWER_FNS !== "undefined") {
     const adm = !!(typeof me !== "undefined" && me && me.is_admin);
     return [
       { title: "تعلّم بطرق جديدة", items: [
-        { name: "🔄 ترجم الجملة", route: "r6-translate" },
-        { name: "🃏 بطاقات سريعة", route: "r6-flash" },
-        { name: "🎭 كلمة في 3 سياقات", route: "r6-contexts" },
-        { name: "💬 كلماتي في جمل", route: "r6-my-sentences" },
-        { name: "📚 قصص متدرجة", route: "r6-stories" },
-        { name: "📝 اختبار قصير", route: "r6-checkpoint" },
-        { name: "✍️ صحّح جملتي", route: "r6-fix" }
+        { ico: "🔄", nav: "r6-translate", name: "ترجم الجملة", desc: "اسمع عربي واكتب إنجليزي" },
+        { ico: "🃏", nav: "r6-flash", name: "بطاقات سريعة", desc: "اقلب البطاقة واحفظ" },
+        { ico: "🎭", nav: "r6-contexts", name: "كلمة في 3 سياقات", desc: "شغل، حياة، رسمي" },
+        { ico: "💬", nav: "r6-my-sentences", name: "كلماتي في جمل", desc: "جملة جديدة كل يوم" },
+        { ico: "📚", nav: "r6-stories", name: "قصص متدرجة", desc: "اقرأ حسب مستواك" },
+        { ico: "📝", nav: "r6-checkpoint", name: "اختبار قصير", desc: "10 أسئلة بعد كل 4 دروس" },
+        { ico: "✍️", nav: "r6-fix", name: "صحّح جملتي", desc: "اكتب جملة ونصححها" }
       ] },
       { title: "قصص ومجتمع", items: [
-        { name: "📖 أكمل القصة", route: "r6-story" },
-        { name: "📅 تقويم التعلم", route: "r6-calendar" },
-        { name: "📈 الأكثر تحسناً", route: "r6-improved" },
-        { name: "👥 مجموعات دراسة", route: "r6-groups" },
-        { name: "🏆 الفرق", route: "r6-teams" },
-        { name: "🤝 شريك تدريب", route: "r6-partner" },
-        { name: "🎙️ تحدي النطق", route: "r6-pron" }
+        { ico: "📖", nav: "r6-story", name: "أكمل القصة", desc: "قصة جماعية جملة جملة" },
+        { ico: "📅", nav: "r6-calendar", name: "تقويم التعلم", desc: "أيام تعلمك في الشهر" },
+        { ico: "📈", nav: "r6-improved", name: "الأكثر تحسناً", desc: "من تقدم أكثر هذا الأسبوع" },
+        { ico: "👥", nav: "r6-groups", name: "مجموعات دراسة", desc: "مجموعات صغيرة بهدف مشترك" },
+        { ico: "🏆", nav: "r6-teams", name: "الفرق", desc: "تنافس جماعي بالنقاط" },
+        { ico: "🤝", nav: "r6-partner", name: "شريك تدريب", desc: "زميل بنفس مستواك" },
+        { ico: "🎙️", nav: "r6-pron", name: "تحدي النطق", desc: "سجّل جملة وتحدَّ" }
       ] },
       { title: "تقارير وأدوات", items: [
-        { name: "🍩 مستواي في كل مهارة", route: "r6-skills-donut" },
-        { name: "📁 ملف إنجازي", route: "r6-portfolio" },
-        { name: "📤 تصدير كلماتي", route: "r6-export-words" },
-        { name: "📅 خطة الأسبوع", route: "r6-week-plan", hide: !adm },
-        { name: "ℹ️ عن التطبيق", route: "r6-about" }
+        { ico: "🍩", nav: "r6-skills-donut", name: "مستواي في كل مهارة", desc: "رسم دائري لمهاراتك" },
+        { ico: "📁", nav: "r6-portfolio", name: "ملف إنجازي", desc: "شهاداتك وإحصائياتك" },
+        { ico: "📤", nav: "r6-export-words", name: "تصدير كلماتي", desc: "CSV / Anki" },
+        { ico: "📅", nav: "r6-week-plan", name: "خطة الأسبوع", desc: "دروس الأسبوع من الأدمن", hide: !adm },
+        { ico: "ℹ️", nav: "r6-about", name: "عن التطبيق", desc: "النسخة والخصوصية" }
       ] }
     ];
   });

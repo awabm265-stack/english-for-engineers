@@ -51,10 +51,15 @@ function r3bSpeak(text, rate, auto) {
   if (auto && r3bDataSaver()) return; /* وضع توفير البيانات يمنع النطق التلقائي */
   try {
     if (!window.speechSynthesis) { toast("🔇 النطق غير متاح على هذا الجهاز"); return; }
+    if (typeof speakSafe === "function") {
+      speakSafe(text, (typeof getAccent === "function") ? getAccent() : "en-US", { rate: rate || 0.85 });
+      return;
+    }
     speechSynthesis.cancel();
     var u = new SpeechSynthesisUtterance(text);
     u.lang = (typeof getAccent === "function") ? getAccent() : "en-US";
     u.rate = rate || 0.85;
+    u.onerror = function (ev) { if (ev && ev.error && ev.error !== "canceled" && ev.error !== "not-allowed") toast("🔇 تعذّر تشغيل الصوت — تأكد أن صوتاً إنجليزياً مثبّتاً على جهازك"); };
     speechSynthesis.speak(u);
   } catch (e) { toast("🔇 تعذّر النطق"); }
 }
@@ -703,7 +708,7 @@ function renderR3bSong() {
     var words = String(ln.en || "").split(" ");
     var last = words[words.length - 1] || "";
     var shown = ln.blank ? words.slice(0, -1).join(" ") : ln.en;
-    html += `<div class="task-row"><div style="flex:1"><p class="en-sentence" dir="ltr">${r3bEnHtml(shown)}${ln.blank ? ' <span class="pill">؟؟؟</span>' : ""}</p></div>
+    html += `<div class="task-row" id="r3bSongLine${i}"><div style="flex:1"><p class="en-sentence" dir="ltr">${r3bEnHtml(shown)}${ln.blank ? ' <span class="pill">؟؟؟</span>' : ""}</p></div>
       <button class="btn small" onclick="r3bSpeak(${JSON.stringify(ln.en)},0.8)">🔊</button></div>`;
     if (ln.blank) {
       html += `<div class="input-row"><input id="r3bSongIn${i}" placeholder="اكتب الكلمة الناقصة هنا" dir="ltr">
@@ -712,11 +717,54 @@ function renderR3bSong() {
     }
   });
   html += `<div class="grid2">
-    <button class="btn navy" onclick="r3bSpeak(${JSON.stringify(s.lines.map(function (x) { return x.en; }).join(". "))},0.8)">🔊 اسمع الأغنية كاملة</button>
+    <button class="btn navy" id="r3bSongPlayBtn" onclick="r3bPlaySongAll()">🔊 اسمع الأغنية كاملة</button>
+    <button class="btn ghost" id="r3bSongStopBtn" style="display:none" onclick="r3bStopSong()">⏹ إيقاف</button>
     <button class="btn ghost" onclick="r3bSongIdx=(r3bSongIdx+1)%${songs.length};renderR3bSong()">أغنية أخرى →</button>
-    </div><p class="muted">الأغاني مكتوبة خصيصاً للتطبيق وتُقرأ بصوت جهازك (TTS) — لا حاجة لإنترنت قوي.</p></div>`;
+    </div><p class="muted" id="r3bSongStatus"></p><p class="muted">الأغاني مكتوبة خصيصاً للتطبيق وتُقرأ بصوت جهازك (TTS) — لا حاجة لإنترنت قوي.</p></div>`;
   view.innerHTML = html;
   r3bAfterRender();
+}
+/* تشغيل الأغنية سطراً سطراً (إصلاح 2026-12-07): الجملة الكاملة الطويلة في
+   utterance واحدة تُقطع بصمت في Chrome على أندرويد، فنشغّل كل سطر وحده مع
+   تمييز السطر الحالي وزر إيقاف وحالة ظاهرة. */
+var r3bSongPlaying = false, r3bSongStopReq = false;
+function r3bStopSong() {
+  r3bSongStopReq = true; r3bSongPlaying = false;
+  try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
+  try { document.querySelectorAll("[id^='r3bSongLine']").forEach((el) => el.classList.remove("song-playing")); } catch {}
+  var st = document.getElementById("r3bSongStatus"); if (st) st.textContent = "⏹ توقف التشغيل.";
+  var pb = document.getElementById("r3bSongPlayBtn"); if (pb) pb.style.display = "";
+  var sb = document.getElementById("r3bSongStopBtn"); if (sb) sb.style.display = "none";
+}
+function r3bPlaySongAll() {
+  var songs = r3bSongs(); if (!songs.length) return;
+  if (r3bSongIdx >= songs.length) r3bSongIdx = 0;
+  var s = songs[r3bSongIdx];
+  if (!window.speechSynthesis) { toast("🔇 النطق غير متاح على هذا الجهاز"); return; }
+  r3bSongStopReq = false; r3bSongPlaying = true;
+  var pb = document.getElementById("r3bSongPlayBtn"); if (pb) pb.style.display = "none";
+  var sb = document.getElementById("r3bSongStopBtn"); if (sb) sb.style.display = "";
+  var i = 0;
+  function mark(idx) {
+    try { document.querySelectorAll("[id^='r3bSongLine']").forEach((el) => el.classList.remove("song-playing")); } catch {}
+    var row = document.getElementById("r3bSongLine" + idx); if (row) row.classList.add("song-playing");
+    var st = document.getElementById("r3bSongStatus"); if (st) st.textContent = "🎵 يُشغَّل الآن: السطر " + (idx + 1) + " من " + s.lines.length;
+  }
+  function finish() {
+    r3bSongPlaying = false;
+    try { document.querySelectorAll("[id^='r3bSongLine']").forEach((el) => el.classList.remove("song-playing")); } catch {}
+    var st = document.getElementById("r3bSongStatus"); if (st) st.textContent = "🎉 انتهت الأغنية!";
+    if (pb) pb.style.display = ""; if (sb) sb.style.display = "none";
+  }
+  function next() {
+    if (r3bSongStopReq || !r3bSongPlaying) return;
+    if (i >= s.lines.length) { finish(); return; }
+    mark(i);
+    var line = s.lines[i].en; i++;
+    if (typeof speakSafe === "function") speakSafe(line, (typeof getAccent === "function") ? getAccent() : "en-US", { rate: 0.8, onend: () => setTimeout(next, 350) });
+    else { r3bSpeak(line, 0.8); setTimeout(next, 2500); }
+  }
+  next();
 }
 function r3bSongCheck(i, answer) {
   var inp = document.getElementById("r3bSongIn" + i);

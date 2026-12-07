@@ -52,6 +52,7 @@ function r2aSetRate(r) {
 /* Own TTS with variable rate — does NOT touch app.js speak() */
 function r2aSpeak(text, rate, onend) {
   try {
+    if (typeof speakSafe === "function") { speakSafe(text, getAccent(), { rate: rate || r2aGetRate(), onend: onend || undefined }); return; }
     const u = new SpeechSynthesisUtterance(text);
     u.lang = getAccent();
     u.rate = rate || r2aGetRate();

@@ -1099,42 +1099,42 @@ const IDIOMS = [
 const SONGS = [
   { id: "s1", title: "Morning Code", artist: "English for Engineers (original)", lines: [
     { en: "Good morning, sun, good morning, day", blank: false },
-    { en: "I open my laptop and I start to ___", blank: true },
+    { en: "I open my laptop and I start to code", blank: true },
     { en: "I write some code, line by line", blank: false },
-    { en: "I learn new words and I feel ___", blank: true },
+    { en: "I learn new words and I feel fine", blank: true },
     { en: "English and code, hand in hand", blank: false },
     { en: "Step by step, I understand", blank: false },
-    { en: "Tomorrow I will be better than ___", blank: true },
+    { en: "Tomorrow I will be better than today", blank: true },
     { en: "Good morning, sun, a brand new day", blank: false },
   ]},
   { id: "s2", title: "Learn and Grow", artist: "English for Engineers (original)", lines: [
     { en: "Every day I learn a little more", blank: false },
-    { en: "A new word, a new door, a new ___", blank: true },
+    { en: "A new word, a new door, a new world", blank: true },
     { en: "I read, I listen, I speak out loud", blank: false },
-    { en: "I am not afraid, I am strong and ___", blank: true },
+    { en: "I am not afraid, I am strong and proud", blank: true },
     { en: "Mistakes are teachers, I understand", blank: false },
     { en: "I try again and I take a stand", blank: false },
-    { en: "Little by little, day by ___", blank: true },
+    { en: "Little by little, day by day", blank: true },
     { en: "I learn and grow, I learn and grow", blank: false },
   ]},
   { id: "s3", title: "The Weekend Song", artist: "English for Engineers (original)", lines: [
     { en: "Friday comes and school is done", blank: false },
-    { en: "I play football and have some ___", blank: true },
+    { en: "I play football and have some fun", blank: true },
     { en: "On Saturday I visit my best friend", blank: false },
-    { en: "We laugh and talk until the ___", blank: true },
+    { en: "We laugh and talk until the end", blank: true },
     { en: "On Sunday I rest and read a book", blank: false },
     { en: "I cook a nice meal, come take a look", blank: false },
-    { en: "Weekend, weekend, sweet and ___", blank: true },
+    { en: "Weekend, weekend, sweet and bright", blank: true },
     { en: "Monday comes, I am ready again", blank: false },
   ]},
   { id: "s4", title: "My Computer Friend", artist: "English for Engineers (original)", lines: [
     { en: "My computer sits upon my desk", blank: false },
-    { en: "It helps me learn, it helps me ___", blank: true },
+    { en: "It helps me learn, it helps me grow", blank: true },
     { en: "I type a question, it answers fast", blank: false },
-    { en: "It saves my work so nothing is ___", blank: true },
+    { en: "It saves my work so nothing is lost", blank: true },
     { en: "When the screen goes dark, I stay calm", blank: false },
     { en: "I restart it gently, like a charm", blank: false },
-    { en: "My computer friend, my study ___", blank: true },
+    { en: "My computer friend, my study mate", blank: true },
     { en: "Together we learn, together we play", blank: false },
   ]},
 ];
@@ -1464,4 +1464,222 @@ const ACCENT_SENTENCES = [
   { en: "Turn off the light and lock the door.", ar: "أطفئ الضوء وأغلق الباب." },
   { en: "My brother bought a very good book about computers.", ar: "اشترى أخي كتاباً جيداً جداً عن الحواسيب." },
   { en: "Practice a little every day, and your English will grow.", ar: "تدرّب قليلاً كل يوم، وستنمو إنجليزيتك." },
+];
+
+// ============================================================
+// اقتراحات 59–70 (ea-v8) — محتوى أصلي كُتب خصيصاً للتطبيق.
+// ============================================================
+
+// ---------- 59 — جملة اليوم: 32 جملة أصلية، تدور حسب يوم السنة ----------
+const R8_SENTENCE_OF_DAY = [
+  { en: "Small steps every day build big results.", ar: "خطوات صغيرة كل يوم تبني نتائج كبيرة." },
+  { en: "I learn English to open new doors in my life.", ar: "أتعلّم الإنجليزية لأفتح أبواباً جديدة في حياتي." },
+  { en: "Practice makes progress, not perfection.", ar: "الممارسة تصنع التقدم، لا الكمال." },
+  { en: "Today I will learn five new words and use them.", ar: "اليوم سأتعلّم خمس كلمات جديدة وأستخدمها." },
+  { en: "Mistakes are proof that I am trying.", ar: "الأخطاء دليل على أنني أحاول." },
+  { en: "I can understand more English than I did last month.", ar: "أستطيع أن أفهم إنجليزية أكثر مما كنت أفهم الشهر الماضي." },
+  { en: "Listening every day trains my ears.", ar: "الاستماع كل يوم يدرّب أذنيّ." },
+  { en: "I speak slowly, but I speak with confidence.", ar: "أتحدث ببطء، لكنني أتحدث بثقة." },
+  { en: "A new word learned today is a tool for tomorrow.", ar: "كلمة جديدة أتعلمها اليوم هي أداة للغد." },
+  { en: "I will read one page in English before I sleep.", ar: "سأقرأ صفحة واحدة بالإنجليزية قبل أن أنام." },
+  { en: "English is a bridge between me and the world.", ar: "الإنجليزية جسر بيني وبين العالم." },
+  { en: "I do not need to be perfect to start speaking.", ar: "لا أحتاج أن أكون مثالياً لأبدأ التحدث." },
+  { en: "Every lesson I finish makes the next one easier.", ar: "كل درس أكمله يجعل الدرس التالي أسهل." },
+  { en: "I write down new words so I never lose them.", ar: "أدوّن الكلمات الجديدة حتى لا أفقدها أبداً." },
+  { en: "My goal is clear, and my plan is simple: learn a little every day.", ar: "هدفي واضح وخطتي بسيطة: أتعلّم قليلاً كل يوم." },
+  { en: "I can ask for help in English when I travel.", ar: "أستطيع أن أطلب المساعدة بالإنجليزية عندما أسافر." },
+  { en: "Good habits grow slowly, like trees.", ar: "العادات الجيدة تنمو ببطء، مثل الأشجار." },
+  { en: "I celebrate small wins because they lead to big ones.", ar: "أحتفل بالانتصارات الصغيرة لأنها تقود إلى الكبيرة." },
+  { en: "Today I will listen to English for ten minutes.", ar: "اليوم سأستمع إلى الإنجليزية لمدة عشر دقائق." },
+  { en: "I am not afraid of new words anymore.", ar: "لم أعد أخاف من الكلمات الجديدة." },
+  { en: "A programmer who speaks English can learn from the whole world.", ar: "المبرمج الذي يتحدث الإنجليزية يستطيع أن يتعلم من العالم كله." },
+  { en: "I will use English at work with confidence.", ar: "سأستخدم الإنجليزية في العمل بثقة." },
+  { en: "Reading in English opens my mind to new ideas.", ar: "القراءة بالإنجليزية تفتح عقلي لأفكار جديدة." },
+  { en: "I keep going, even when the lesson is hard.", ar: "أواصل التقدم، حتى عندما يكون الدرس صعباً." },
+  { en: "My English today is better than my English yesterday.", ar: "إنجليزيتي اليوم أفضل من إنجليزيتي أمس." },
+  { en: "I will teach what I learn, because teaching helps me remember.", ar: "سأعلّم ما أتعلمه، لأن التعليم يساعدني على التذكر." },
+  { en: "One hour of focus is worth five hours of worry.", ar: "ساعة واحدة من التركيز تساوي خمس ساعات من القلق." },
+  { en: "I can write a short email in English by myself.", ar: "أستطيع أن أكتب بريداً إلكترونياً قصيراً بالإنجليزية بنفسي." },
+  { en: "Learning a language is a journey, not a race.", ar: "تعلّم لغة رحلة، وليس سباقاً." },
+  { en: "I listen, I repeat, and I improve a little each time.", ar: "أستمع، وأكرر، وأتحسن قليلاً في كل مرة." },
+  { en: "Tomorrow I will be proud of what I practice today.", ar: "غداً سأفخر بما أتدرب عليه اليوم." },
+  { en: "English helps me build the future I want.", ar: "الإنجليزية تساعدني على بناء المستقبل الذي أريده." }
+];
+
+// ---------- 60 — تحدي الاستماع اليومي: 10 أيام × 3 جمل + 3 أسئلة فهم ----------
+const R8_LISTENING = [
+  { day: 1, sentences: ["Sara wakes up at six every morning.", "She drinks a glass of water and eats breakfast.", "Then she walks to the bus stop near her house."],
+    questions: [
+      { q: "What time does Sara wake up?", options: ["At six", "At seven", "At eight"], answer: "At six" },
+      { q: "What does Sara drink in the morning?", options: ["Coffee", "A glass of water", "Juice"], answer: "A glass of water" },
+      { q: "How does Sara go to the bus stop?", options: ["By car", "She walks", "By bike"], answer: "She walks" } ] },
+  { day: 2, sentences: ["Omar works in a small computer shop.", "He fixes laptops and helps customers every day.", "On Fridays, the shop closes early."],
+    questions: [
+      { q: "Where does Omar work?", options: ["In a school", "In a computer shop", "In a hospital"], answer: "In a computer shop" },
+      { q: "What does Omar fix?", options: ["Phones", "Laptops", "Cars"], answer: "Laptops" },
+      { q: "When does the shop close early?", options: ["On Fridays", "On Mondays", "On Sundays"], answer: "On Fridays" } ] },
+  { day: 3, sentences: ["Layla is learning to cook rice and chicken.", "Her mother shows her every step slowly.", "Now Layla can cook dinner for her family."],
+    questions: [
+      { q: "What is Layla learning to cook?", options: ["Rice and chicken", "Bread and cheese", "Fish and salad"], answer: "Rice and chicken" },
+      { q: "Who shows Layla every step?", options: ["Her sister", "Her mother", "Her teacher"], answer: "Her mother" },
+      { q: "What can Layla cook now?", options: ["Breakfast", "Lunch", "Dinner for her family"], answer: "Dinner for her family" } ] },
+  { day: 4, sentences: ["The train leaves the station at nine o'clock.", "Passengers must buy a ticket before they travel.", "The journey to the city takes two hours."],
+    questions: [
+      { q: "What time does the train leave?", options: ["At eight", "At nine", "At ten"], answer: "At nine" },
+      { q: "What must passengers buy first?", options: ["A ticket", "A map", "A bag"], answer: "A ticket" },
+      { q: "How long is the journey?", options: ["One hour", "Two hours", "Three hours"], answer: "Two hours" } ] },
+  { day: 5, sentences: ["Ahmed studies English for one hour every night.", "He writes new words in a small notebook.", "His teacher says his reading is much better now."],
+    questions: [
+      { q: "How long does Ahmed study every night?", options: ["Thirty minutes", "One hour", "Two hours"], answer: "One hour" },
+      { q: "Where does Ahmed write new words?", options: ["On the wall", "In a small notebook", "On his phone"], answer: "In a small notebook" },
+      { q: "What is much better now?", options: ["His writing", "His reading", "His listening"], answer: "His reading" } ] },
+  { day: 6, sentences: ["The weather today is hot and sunny.", "Many families go to the park in the evening.", "Children play football and eat ice cream there."],
+    questions: [
+      { q: "What is the weather like today?", options: ["Cold and rainy", "Hot and sunny", "Windy and cold"], answer: "Hot and sunny" },
+      { q: "Where do families go in the evening?", options: ["To the park", "To the market", "To the cinema"], answer: "To the park" },
+      { q: "What do children eat there?", options: ["Cake", "Ice cream", "Bread"], answer: "Ice cream" } ] },
+  { day: 7, sentences: ["Mona works as a nurse in a big hospital.", "She starts work at eight and finishes at four.", "She likes helping sick people feel better."],
+    questions: [
+      { q: "What is Mona's job?", options: ["Teacher", "Nurse", "Doctor"], answer: "Nurse" },
+      { q: "When does Mona finish work?", options: ["At three", "At four", "At five"], answer: "At four" },
+      { q: "What does Mona like doing?", options: ["Helping sick people", "Cooking food", "Driving cars"], answer: "Helping sick people" } ] },
+  { day: 8, sentences: ["Karim wants to buy a new phone.", "He saves a little money every week.", "Next month he will go to the shop with his brother."],
+    questions: [
+      { q: "What does Karim want to buy?", options: ["A new laptop", "A new phone", "A new bike"], answer: "A new phone" },
+      { q: "How does Karim save money?", options: ["A little every week", "A lot every day", "Nothing"], answer: "A little every week" },
+      { q: "Who will go with Karim to the shop?", options: ["His friend", "His brother", "His father"], answer: "His brother" } ] },
+  { day: 9, sentences: ["The library opens at ten in the morning.", "Students can read books and use computers there.", "You must be quiet inside the library."],
+    questions: [
+      { q: "What time does the library open?", options: ["At nine", "At ten", "At eleven"], answer: "At ten" },
+      { q: "What can students use in the library?", options: ["Computers", "Televisions", "Bicycles"], answer: "Computers" },
+      { q: "What must you do inside the library?", options: ["Be quiet", "Be loud", "Eat food"], answer: "Be quiet" } ] },
+  { day: 10, sentences: ["Yousef plays football with his friends every Friday.", "He is the goalkeeper of his team.", "Last week his team won the game three to one."],
+    questions: [
+      { q: "When does Yousef play football?", options: ["Every Friday", "Every Monday", "Every Sunday"], answer: "Every Friday" },
+      { q: "What is Yousef's position?", options: ["Striker", "Goalkeeper", "Defender"], answer: "Goalkeeper" },
+      { q: "What was the score last week?", options: ["Two to one", "Three to one", "One to one"], answer: "Three to one" } ] }
+];
+
+// ---------- 62 — أخطاء شائعة: 24 مثالاً أصلياً (خطأ ← صحيح ← القاعدة) ----------
+const R8_MISTAKES = [
+  { wrong: "I am agree with you.", right: "I agree with you.", rule: "الفعل agree لا يأتي مع am — نقول I agree مباشرة." },
+  { wrong: "He go to school every day.", right: "He goes to school every day.", rule: "مع he/she/it نضيف s للفعل في المضارع البسيط." },
+  { wrong: "I have 25 years.", right: "I am 25 years old.", rule: "العمر في الإنجليزية مع الفعل be وليس have." },
+  { wrong: "She don't like coffee.", right: "She doesn't like coffee.", rule: "مع she/he/it نستخدم doesn't وليس don't." },
+  { wrong: "I am very interesting in music.", right: "I am very interested in music.", rule: "interested تصف شعور الشخص، أما interesting فتصف الشيء نفسه." },
+  { wrong: "There is many people here.", right: "There are many people here.", rule: "مع الجمع (people) نستخدم there are وليس there is." },
+  { wrong: "I went to home yesterday.", right: "I went home yesterday.", rule: "كلمة home لا يسبقها حرف الجر to بعد went." },
+  { wrong: "Can you to help me?", right: "Can you help me?", rule: "بعد can يأتي الفعل بدون to." },
+  { wrong: "I didn't went to work.", right: "I didn't go to work.", rule: "بعد didn't يعود الفعل لصيغة المصدر go وليس went." },
+  { wrong: "This book is more better than that one.", right: "This book is better than that one.", rule: "better هي صيغة المقارنة من good ولا تحتاج more معها." },
+  { wrong: "I am living here since five years.", right: "I have lived here for five years.", rule: "مع مدة زمنية (five years) نستخدم for + المضارع التام." },
+  { wrong: "I have been living here since five years.", right: "I have been living here for five years.", rule: "مع مدة زمنية (five years) نستخدم for، أما since فتأتي مع نقطة بداية مثل 2020." },
+  { wrong: "He is married with Sara.", right: "He is married to Sara.", rule: "married تأتي مع to وليس with." },
+  { wrong: "I am good in English.", right: "I am good at English.", rule: "good تأتي مع at عند الحديث عن مهارة." },
+  { wrong: "She is afraid from dogs.", right: "She is afraid of dogs.", rule: "afraid تأتي مع of وليس from." },
+  { wrong: "I will go to the market yesterday.", right: "I went to the market yesterday.", rule: "كلمة yesterday تعني الماضي — نستخدم went وليس will go." },
+  { wrong: "The informations are useful.", right: "The information is useful.", rule: "information اسم لا يُجمع — لا نضيف s ولا نستخدم are معه." },
+  { wrong: "I suggest you to study more.", right: "I suggest you study more.", rule: "بعد suggest يأتي الفعل بدون to." },
+  { wrong: "He told to me the story.", right: "He told me the story.", rule: "الفعل told لا يحتاج to قبل المفعول به." },
+  { wrong: "I am boring in this lesson.", right: "I am bored in this lesson.", rule: "bored تصف شعور الشخص بالملل، أما boring فتصف الشيء الممل." },
+  { wrong: "We discussed about the plan.", right: "We discussed the plan.", rule: "الفعل discuss لا يحتاج about بعده." },
+  { wrong: "She speaks English very good.", right: "She speaks English very well.", rule: "لوصف الفعل نستخدم الحال well وليس الصفة good." },
+  { wrong: "I have a good news.", right: "I have good news.", rule: "news اسم لا يُجمع — لا نضع قبله a." },
+  { wrong: "Let's to go now.", right: "Let's go now.", rule: "بعد let's يأتي الفعل بدون to." }
+];
+
+// ---------- 63 — مواقف طارئة: 20 عبارة في 3 أقسام ----------
+const R8_EMERGENCY = [
+  { section: "🏥 في المستشفى", items: [
+    { en: "I need a doctor, please.", ar: "أحتاج طبيباً، من فضلك." },
+    { en: "I have a fever and a headache.", ar: "عندي حمّى وصداع." },
+    { en: "My stomach hurts a lot.", ar: "معدتي تؤلمني كثيراً." },
+    { en: "I am allergic to this medicine.", ar: "لدي حساسية من هذا الدواء." },
+    { en: "Where is the nearest hospital?", ar: "أين أقرب مستشفى؟" },
+    { en: "I broke my arm.", ar: "كسرت ذراعي." },
+    { en: "Please call an ambulance.", ar: "من فضلك اتصل بالإسعاف." } ] },
+  { section: "🚨 خدمات الطوارئ", items: [
+    { en: "Help! There is a fire!", ar: "النجدة! هناك حريق!" },
+    { en: "Call the police, please!", ar: "اتصل بالشرطة، من فضلك!" },
+    { en: "There has been an accident.", ar: "وقع حادث." },
+    { en: "I lost my wallet and my phone.", ar: "فقدت محفظتي وهاتفي." },
+    { en: "My car broke down on the road.", ar: "تعطّلت سيارتي على الطريق." },
+    { en: "I need help right now.", ar: "أحتاج المساعدة الآن فوراً." },
+    { en: "Is anyone hurt?", ar: "هل أصيب أحد؟" } ] },
+  { section: "✈️ مشاكل السفر", items: [
+    { en: "I missed my flight.", ar: "فاتتني رحلتي." },
+    { en: "My luggage is lost.", ar: "أمتعتي مفقودة." },
+    { en: "Where is the ticket office?", ar: "أين مكتب التذاكر؟" },
+    { en: "I need a taxi to the hotel.", ar: "أحتاج سيارة أجرة إلى الفندق." },
+    { en: "My passport is missing.", ar: "جواز سفري مفقود." },
+    { en: "Can you help me, please?", ar: "هل يمكنك مساعدتي، من فضلك؟" } ] }
+];
+
+// ---------- 64 — اختصارات الشغل: 18 اختصاراً ----------
+const R8_ABBREV = [
+  { ab: "ASAP", full: "As Soon As Possible", ar: "في أقرب وقت ممكن", ex: "Please send the report ASAP." },
+  { ab: "FYI", full: "For Your Information", ar: "للعلم / لمعلوماتك", ex: "FYI, the meeting moved to 10 a.m." },
+  { ab: "EOD", full: "End Of Day", ar: "نهاية يوم العمل", ex: "I will finish the task by EOD." },
+  { ab: "OOO", full: "Out Of Office", ar: "خارج المكتب", ex: "I am OOO until Monday." },
+  { ab: "TBD", full: "To Be Decided", ar: "سيُحدَّد لاحقاً", ex: "The date of the event is TBD." },
+  { ab: "ETA", full: "Estimated Time of Arrival", ar: "الوقت المتوقع للوصول", ex: "What is the ETA of the delivery?" },
+  { ab: "WFH", full: "Working From Home", ar: "العمل من المنزل", ex: "I am WFH today." },
+  { ab: "PTO", full: "Paid Time Off", ar: "إجازة مدفوعة", ex: "I took two days of PTO." },
+  { ab: "KPI", full: "Key Performance Indicator", ar: "مؤشر أداء رئيسي", ex: "Our KPI this month is customer satisfaction." },
+  { ab: "ROI", full: "Return On Investment", ar: "العائد على الاستثمار", ex: "We need to check the ROI of this project." },
+  { ab: "CC", full: "Carbon Copy", ar: "نسخة إلى (في البريد)", ex: "Please CC the manager on this email." },
+  { ab: "BCC", full: "Blind Carbon Copy", ar: "نسخة مخفية (في البريد)", ex: "Use BCC when you email many people." },
+  { ab: "RSVP", full: "Répondez S'il Vous Plaît", ar: "يرجى تأكيد الحضور", ex: "Please RSVP by Friday." },
+  { ab: "NDA", full: "Non-Disclosure Agreement", ar: "اتفاقية عدم إفشاء", ex: "Sign the NDA before we share the plan." },
+  { ab: "CEO", full: "Chief Executive Officer", ar: "المدير التنفيذي", ex: "The CEO will join the meeting." },
+  { ab: "HR", full: "Human Resources", ar: "الموارد البشرية", ex: "Talk to HR about your holiday." },
+  { ab: "IT", full: "Information Technology", ar: "تقنية المعلومات", ex: "Call IT if your computer stops working." },
+  { ab: "FAQ", full: "Frequently Asked Questions", ar: "الأسئلة الشائعة", ex: "Check the FAQ page before you ask." }
+];
+
+// ---------- 65 — جمل من الأفلام: 12 جملة قصيرة مشهورة (معرفة عامة) ----------
+// جمل قصيرة جداً ومشهورة، مع شرح عربي من كتابة التطبيق عن معناها واستخدامها.
+const R8_MOVIE_LINES = [
+  { line: "I'll be back.", film: "The Terminator", ar: "سأعود. تُقال بثقة عندما يعد شخص بالعودة قريباً.", use: "استخدمها عندما تغادر مكاناً وستعود إليه." },
+  { line: "May the Force be with you.", film: "Star Wars", ar: "لتكن القوة معك. أمنية بالتوفيق والحماية.", use: "تُقال لتمنّي التوفيق لشخص قبل تحدٍّ صعب." },
+  { line: "Here's looking at you, kid.", film: "Casablanca", ar: "في صحتك يا صغيرتي. عبارة دافئة تُقال عند رفع الكأس.", use: "تُقال بلطف عند الوداع أو عند التحية الحارة." },
+  { line: "Life is like a box of chocolates.", film: "Forrest Gump", ar: "الحياة مثل علبة شوكولاتة. لا تعرف أبداً ما الذي سيأتيك.", use: "تُقال عندما يحدث شيء غير متوقع في الحياة." },
+  { line: "I'm the king of the world!", film: "Titanic", ar: "أنا ملك العالم! صرخة فرح وشعور بالحرية.", use: "تُقال بمرح عندما تشعر بسعادة كبيرة." },
+  { line: "There's no place like home.", film: "The Wizard of Oz", ar: "لا مكان مثل البيت. البيت هو المكان الأفضل دائماً.", use: "تُقال بعد رحلة طويلة عند العودة إلى البيت." },
+  { line: "Houston, we have a problem.", film: "Apollo 13", ar: "هيوستن، لدينا مشكلة. إعلان هادئ عن مشكلة خطيرة.", use: "تُقال بجدية عندما تظهر مشكلة مفاجئة." },
+  { line: "You're gonna need a bigger boat.", film: "Jaws", ar: "ستحتاج إلى قارب أكبر. المشكلة أكبر مما توقعت.", use: "تُقال بمرح عندما يكون التحدي أكبر من المتوقع." },
+  { line: "You can't handle the truth!", film: "A Few Good Men", ar: "أنت لا تستطيع تحمّل الحقيقة! تُقال عند مواجهة شخص بحقيقة صعبة.", use: "تُقال في جدال عندما يرفض الطرف الآخر سماع الحقيقة." },
+  { line: "To infinity and beyond!", film: "Toy Story", ar: "إلى ما لا نهاية وما بعدها! شعار الطموح بلا حدود.", use: "تُقال بحماس عند بدء مغامرة أو هدف كبير." },
+  { line: "Keep your friends close, but your enemies closer.", film: "The Godfather", ar: "أبقِ أصدقاءك قريبين، وأعداءك أقرب. انتبه لمن حولك.", use: "تُقال عند الحديث عن الحذر في العلاقات." },
+  { line: "Just keep swimming.", film: "Finding Nemo", ar: "واصل السباحة فقط. استمر ولا تستسلم.", use: "تُقال لتشجيع شخص على الاستمرار رغم الصعوبة." }
+];
+
+// ---------- 69 — صوّت للدرس الجاي: 8 مواضيع مقترحة ----------
+const R8_VOTE_TOPICS = [
+  { id: "job-interview", title: "مقابلة عمل بالإنجليزية", desc: "أسئلة المقابلات وأجوبتها" },
+  { id: "emails", title: "كتابة الإيميلات المهنية", desc: "إيميل رسمي من أول سطر" },
+  { id: "phone-calls", title: "مكالمات هاتفية بالإنجليزية", desc: "ماذا تقول في المكالمة؟" },
+  { id: "presentations", title: "العروض التقديمية", desc: "قدّم مشروعك بثقة" },
+  { id: "travel-english", title: "إنجليزي السفر والمطار", desc: "في المطار والفندق والشارع" },
+  { id: "git-github", title: "إنجليزي Git وGitHub", desc: "مصطلحات المبرمجين اليومية" },
+  { id: "small-talk", title: "محادثة خفيفة (Small Talk)", desc: "كيف تبدأ حديثاً مع أي شخص" },
+  { id: "debate", title: "النقاش والرأي", desc: "كيف تعبّر عن رأيك بأدب" }
+];
+
+// ---------- 70 — سؤال اليوم الجماعي: 14 سؤالاً (معرفة عامة + إنجليزي) ----------
+const R8_DAILY_Q = [
+  { q: "What is the capital of Australia?", options: ["Sydney", "Canberra", "Melbourne", "Perth"], answer: "Canberra", explain: "عاصمة أستراليا هي كانبرا، وليست سيدني كما يظن كثيرون." },
+  { q: "Which word is the opposite of “brave”?", options: ["Strong", "Cowardly", "Happy", "Fast"], answer: "Cowardly", explain: "عكس brave (شجاع) هو cowardly (جبان)." },
+  { q: "How many days are there in a leap year?", options: ["365", "366", "364", "360"], answer: "366", explain: "السنة الكبيسة فيها 366 يوماً — يوم إضافي في فبراير." },
+  { q: "Which sentence is correct?", options: ["She don't like tea.", "She doesn't like tea.", "She not like tea.", "She isn't like tea."], answer: "She doesn't like tea.", explain: "مع she نستخدم doesn't + الفعل بدون s." },
+  { q: "What is the largest ocean on Earth?", options: ["Atlantic", "Indian", "Pacific", "Arctic"], answer: "Pacific", explain: "المحيط الهادئ (Pacific) هو الأكبر في العالم." },
+  { q: "Which word means “to make something better”?", options: ["Improve", "Destroy", "Ignore", "Forget"], answer: "Improve", explain: "Improve تعني يحسّن أو يطوّر شيئاً." },
+  { q: "What is 15 × 4?", options: ["45", "50", "60", "75"], answer: "60", explain: "15 × 4 = 60." },
+  { q: "Which is the past tense of “go”?", options: ["Goed", "Gone", "Went", "Going"], answer: "Went", explain: "الماضي من go هو went، أما gone فهي صيغة التصريف الثالث." },
+  { q: "Which planet is known as the Red Planet?", options: ["Venus", "Jupiter", "Mars", "Saturn"], answer: "Mars", explain: "المريخ (Mars) يُعرف بالكوكب الأحمر بسبب لون ترابه." },
+  { q: "Choose the correct spelling:", options: ["Neccessary", "Necessary", "Necesary", "Neccesary"], answer: "Necessary", explain: "التهجئة الصحيحة هي necessary — حرف c واحد ثم ss." },
+  { q: "What do bees make?", options: ["Milk", "Honey", "Silk", "Wool"], answer: "Honey", explain: "النحل يصنع العسل (honey)." },
+  { q: "Which word is a synonym of “happy”?", options: ["Sad", "Angry", "Joyful", "Tired"], answer: "Joyful", explain: "Joyful مرادف لـ happy — كلاهما يعني سعيد." },
+  { q: "How many minutes are there in 3 hours?", options: ["120", "150", "180", "200"], answer: "180", explain: "3 ساعات × 60 دقيقة = 180 دقيقة." },
+  { q: "Which sentence uses the future correctly?", options: ["I will went tomorrow.", "I will go tomorrow.", "I will going tomorrow.", "I will goes tomorrow."], answer: "I will go tomorrow.", explain: "بعد will يأتي الفعل في المصدر: will go." }
 ];

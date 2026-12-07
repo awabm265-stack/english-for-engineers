@@ -15,31 +15,101 @@ function rng(seed) { let a = seed; return () => { a |= 0; a = (a + 0x6D2B79F5) |
 function shuffle(arr, rand) { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function esc(s) { return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 function speak(text, lang) {
-  lang = lang || getAccent();
-  try { const u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = 0.85; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { toast("🔊 النطق غير متاح في هذا المتصفح"); }
+  speakSafe(text, lang || getAccent(), { rate: 0.85 });
 }
 /* لهجة النطق: أمريكي أو بريطاني — تُحفظ في الإعدادات */
 function getAccent() { try { return localStorage.getItem("ea_accent") || "en-US"; } catch { return "en-US"; } }
 function setAccent(v) { try { localStorage.setItem("ea_accent", v === "en-GB" ? "en-GB" : "en-US"); } catch {} }
 /* نطق بطيء للكلمات الصعبة */
 function speakSlow(text) {
-  try { const u = new SpeechSynthesisUtterance(text); u.lang = getAccent(); u.rate = 0.5; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { toast("🔊 النطق غير متاح في هذا المتصفح"); }
+  speakSafe(text, getAccent(), { rate: 0.5 });
 }
+
+/* ---------- صوت آمن: TTS مع معالجة صريحة للفشل (إصلاح 2026-12-07) ----------
+   أسباب الصمت على هواتف أندرويد: (1) لا يوجد صوت إنجليزي مثبّت على الجهاز
+   فيفشل speak() بصمت؛ (2) قائمة الأصوات فارغة حتى حدث voiceschanged؛
+   (3) جُمل طويلة تُقطع في Chrome على أندرويد. كل مسار هنا يُظهر رسالة
+   واضحة بدل الصمت، ولا يخترع صوتاً غير موجود. */
+function speakSafe(text, lang, opts) {
+  opts = opts || {};
+  if (!text) return false;
+  try {
+    if (!window.speechSynthesis) { toast("🔇 النطق غير متاح على هذا الجهاز"); return false; }
+    const want = String(lang || getAccent() || "en-US");
+    const u = new SpeechSynthesisUtterance(String(text));
+    u.lang = want;
+    u.rate = opts.rate || 0.85;
+    try {
+      const vs = speechSynthesis.getVoices() || [];
+      const v = vs.find((x) => (x.lang || "").toLowerCase() === want.toLowerCase())
+        || vs.find((x) => (x.lang || "").toLowerCase().startsWith(want.slice(0, 2).toLowerCase()))
+        || vs.find((x) => (x.lang || "").toLowerCase().startsWith("en"));
+      if (v) u.voice = v;
+    } catch {}
+    if (opts.onend) u.onend = opts.onend;
+    u.onstart = function () { try { window.__eaTtsStarted = true; } catch {} };
+    u.onerror = function (ev) {
+      try { if (opts.onend) opts.onend(); } catch {}
+      const why = (ev && ev.error) || "";
+      if (why === "not-allowed" || why === "canceled") return; /* إيقاف مقصود */
+      toast("🔇 تعذّر تشغيل الصوت — تأكد أن صوتاً إنجليزياً مثبّتاً على جهازك (Google Text-to-Speech من متجر Play) وأن صوت الهاتف مرفوع");
+    };
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+    /* حارس: إن لم يبدأ النطق إطلاقاً خلال ثانيتين (بلا خطأ وبلا صوت) أخبر المستخدم مرة واحدة */
+    setTimeout(() => {
+      try {
+        if (!window.__eaTtsStarted && !speechSynthesis.speaking && !speechSynthesis.pending) {
+          if (!window.__eaTtsWarned) { window.__eaTtsWarned = true; toast("🔇 لم يصدر صوت — جرّب رفع صوت الهاتف، أو ثبّت صوتاً إنجليزياً (Google Text-to-Speech)"); }
+        }
+      } catch {}
+    }, 2000);
+    return true;
+  } catch (e) { toast("🔊 النطق غير متاح في هذا المتصفح"); return false; }
+}
+/* تسخين أصوات TTS مبكراً — في أندرويد تكون القائمة فارغة حتى حدث voiceschanged */
+try {
+  if (window.speechSynthesis) {
+    speechSynthesis.getVoices();
+    speechSynthesis.addEventListener("voiceschanged", () => { try { speechSynthesis.getVoices(); } catch {} });
+  }
+} catch {}
 
 /* ---------- الأصوات التفاعلية: WebAudio فقط، بلا ملفات خارجية ---------- */
 let audioCtx = null;
+function unlockAudio() {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+  } catch {}
+}
+/* فك قفل الصوت عند أول لمسة — بدونه يبقى AudioContext موقوفاً (suspended)
+   على أندرويد فتُجدول النغمات ولا تُسمع أبداً. */
+try {
+  ["pointerdown", "touchstart", "click"].forEach((ev) => document.addEventListener(ev, unlockAudio, { passive: true }));
+} catch {}
 function soundOn() { try { return localStorage.getItem("ea_sound") !== "0"; } catch { return true; } }
 function setSoundOn(v) { try { localStorage.setItem("ea_sound", v ? "1" : "0"); } catch {} }
 function tone(freq, start, dur, type, vol) {
   try {
-    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === "suspended") audioCtx.resume();
-    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-    o.type = type || "sine"; o.frequency.value = freq;
-    g.gain.setValueAtTime(vol || 0.1, audioCtx.currentTime + start);
-    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + start + dur);
-    o.connect(g); g.connect(audioCtx.destination);
-    o.start(audioCtx.currentTime + start); o.stop(audioCtx.currentTime + start + dur + 0.05);
+    unlockAudio();
+    let done = false;
+    const play = () => {
+      if (done) return; done = true;
+      try {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = type || "sine"; o.frequency.value = freq;
+        g.gain.setValueAtTime(vol || 0.1, audioCtx.currentTime + start);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + start + dur);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(audioCtx.currentTime + start); o.stop(audioCtx.currentTime + start + dur + 0.05);
+      } catch {}
+    };
+    if (audioCtx.state === "suspended") {
+      /* resume() غير متزامن — لا نُجدول قبل أن يعمل فعلاً، مع مهلة احتياطية */
+      try { audioCtx.resume().then(play).catch(play); } catch { play(); }
+      setTimeout(play, 300);
+    } else play();
   } catch {}
 }
 function playSound(kind) {
@@ -571,9 +641,11 @@ function listenSpeakCurrent() {
   const it = listenState.items[listenState.i]; if (!it) return;
   const enEl = $("#listenEn"), arEl = $("#listenAr"), cEl = $("#listenCount");
   if (enEl) enEl.textContent = it.en; if (arEl) arEl.textContent = it.ar; if (cEl) cEl.textContent = (listenState.i + 1) + " / " + listenState.items.length;
+  const adv = () => { if (listenState && listenState.playing) setTimeout(() => { if (listenState && listenState.playing) { listenState.i = (listenState.i + 1) % listenState.items.length; listenSpeakCurrent(); } }, 900); };
+  if (typeof speakSafe === "function") { speakSafe(it.en, getAccent(), { rate: 0.8, onend: adv }); return; }
   try {
     const u = new SpeechSynthesisUtterance(it.en); u.lang = getAccent(); u.rate = 0.8;
-    u.onend = () => { if (listenState && listenState.playing) setTimeout(() => { if (listenState && listenState.playing) { listenState.i = (listenState.i + 1) % listenState.items.length; listenSpeakCurrent(); } }, 900); };
+    u.onend = adv;
     speechSynthesis.cancel(); speechSynthesis.speak(u);
   } catch {}
 }
@@ -1410,7 +1482,17 @@ function drawerSections() {
 }
 function renderDrawerNav() {
   const el = $("#drawerNav"); if (!el) return;
-  el.innerHTML = drawerSections().map((s) => `<div class="drawer-sec">${esc(s.title)}</div>` + s.items.filter((i) => !i.hide).map((i) => `<button class="drawer-item" onclick="drawerGo('${i.nav}')"><span class="ico">${i.ico}</span><span style="flex:1">${esc(i.name)}${i.badge ? ` <span style="background:var(--amber);color:#111;border-radius:10px;padding:1px 7px;font-size:11px">${i.badge}</span>` : ""}<small>${esc(i.desc)}</small></span><span>‹</span></button>`).join("")).join("");
+  /* إصلاح 2026-12-07: عناصر app6/app7 كانت بصيغة {name, route} بلا ico/nav/desc،
+     فطبع `${i.ico}` كلمة "undefined" حرفياً وتداخلت مع الاسم، وdrawerGo('undefined')
+     كان يفتح لا شيء. هنا نطبّع كل الحقول ونقبل nav أو route، ولا نعرض <small> إلا
+     بوجود وصف غير فارغ. */
+  el.innerHTML = drawerSections().map((s) => `<div class="drawer-sec">${esc(s.title)}</div>` + s.items.filter((i) => !i.hide).map((i) => {
+    const nav = i.nav || i.route || "";
+    const ico = i.ico || "";
+    const name = i.name || "";
+    const desc = (typeof i.desc === "string" && i.desc.trim()) ? i.desc : "";
+    return `<button class="drawer-item" onclick="drawerGo('${esc(nav)}')">${ico ? `<span class="ico">${esc(ico)}</span>` : ""}<span style="flex:1">${esc(name)}${i.badge ? ` <span style="background:var(--amber);color:#111;border-radius:10px;padding:1px 7px;font-size:11px">${i.badge}</span>` : ""}${desc ? `<small>${esc(desc)}</small>` : ""}</span><span>‹</span></button>`;
+  }).join("")).join("");
 }
 function openDrawer() { renderDrawerNav(); document.body.classList.add("drawer-open"); $("#drawerOverlay").classList.add("open"); $("#drawer").classList.add("open"); }
 function closeDrawer() { document.body.classList.remove("drawer-open"); $("#drawerOverlay").classList.remove("open"); $("#drawer").classList.remove("open"); }

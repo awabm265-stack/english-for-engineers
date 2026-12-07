@@ -37,12 +37,14 @@ function r3aSoftChime() { r3aTone(523, 0, 0.25, "sine", 0.08); r3aTone(784, 0.15
 /* نطق بصوت محدد (لهجة/صوت جهاز) — دون تعديل speak() */
 function r3aSpeakVoice(text, lang, voiceName) {
   try {
+    if (typeof speakSafe === "function" && !voiceName) { speakSafe(text, lang || "en-US", { rate: 0.85 }); return; }
     const u = new SpeechSynthesisUtterance(text);
     u.lang = lang || "en-US"; u.rate = 0.85;
     if (voiceName) {
       const v = speechSynthesis.getVoices().find((x) => x.name === voiceName);
       if (v) u.voice = v;
     }
+    u.onerror = function (ev) { if (ev && ev.error && ev.error !== "canceled" && ev.error !== "not-allowed") toast("🔇 تعذّر تشغيل الصوت — تأكد أن صوتاً إنجليزياً مثبّتاً على جهازك"); };
     speechSynthesis.cancel(); speechSynthesis.speak(u);
   } catch { toast("🔊 النطق غير متاح في هذا المتصفح"); }
 }
