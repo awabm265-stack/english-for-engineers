@@ -1927,14 +1927,15 @@ async function eaPushCurrent() {
     return await reg.pushManager.getSubscription();
   } catch { return null; }
 }
-async function eaPushSave(sub) {
+async function eaPushSave(sub, quiet) {
   try {
     if (DEMO || !sb) return false;
     const j = sub.toJSON();
     const { error } = await sb.from("push_subscriptions").upsert({ user_id: me.id, endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth }, { onConflict: "endpoint" });
-    if (error) { toast("⚠️ تم الاشتراك في المتصفح لكن لم يُحفظ في السيرفر: " + (error.message || "")); return false; }
+    if (error) { window.__eaPushSaveError = error.message || String(error); if (!quiet) toast("⚠️ تم الاشتراك في المتصفح لكن لم يُحفظ في السيرفر: " + (error.message || "")); return false; }
+    window.__eaPushSaveError = null;
     return true;
-  } catch { return false; }
+  } catch (e) { window.__eaPushSaveError = (e && e.message) || String(e); return false; }
 }
 async function eaPushDelete(endpoint) {
   try { if (!DEMO && sb) await sb.from("push_subscriptions").delete().eq("endpoint", endpoint); } catch {}
@@ -1976,6 +1977,11 @@ async function renderAdmin() {
   const reportHTML = await adminWeeklyReportHTML();
   const suggHTML = await adminSuggestionsHTML();
   const pushSub = await eaPushCurrent(); // اشتراك الإشعارات الفورية الحالي (null إن لم يكن مفعّلاً)
+  // إصلاح ذاتي (ea-v12): إن كان اشتراك المتصفح موجوداً أعد حفظه في السيرفر بصمت عند كل فتح للوحة،
+  // لأن حفظ 7 ديسمبر فشل دون أن يظهر — وبدون هذا الصف لا يمكن أن يصل أي إشعار.
+  let pushSaved = null;
+  if (pushSub && !DEMO && sb && me?.id) { pushSaved = await eaPushSave(pushSub, true); }
+  window.__eaPushSaved = pushSaved;
   const box = $("#adminBox");
   const diagMode = DEMO ? "وضع تجريبي محلي ⚠️ — البيانات على هذا الجهاز فقط" : "متصل بالسيرفر ✅";
   const diagLib = (typeof window.supabase !== "undefined" && window.supabase) ? "محمّلة ✅" : "غير محمّلة ❌";
@@ -1990,8 +1996,10 @@ async function renderAdmin() {
     <p class="muted">آخر خطأ من استعلام profiles: <b>${diagErr}</b></p>
     <p class="muted">آخر تحديث: <b>${lastUpdate}</b> • يتحدث تلقائياً كل 30 ثانية</p></div>`;
   const pushOn = !!pushSub;
+  const pushServerTxt = !pushOn ? "" : (pushSaved === true ? "محفوظ في السيرفر ✅" : pushSaved === false ? "غير محفوظ في السيرفر ⚠️" + (window.__eaPushSaveError ? " — " + esc(String(window.__eaPushSaveError)) : "") : "جارٍ التحقق من الحفظ…");
   const pushCard = `<div class="card" id="eaPushCard" style="border:2px solid #0f172a;margin:12px 0"><h3>🔔 إشعارات طلبات الانضمام</h3>
     <p class="muted">الحالة: <b>${pushOn ? "مفعّلة ✅ — سيصلك إشعار فور تسجيل عضو جديد" : "متوقفة ⏳"}</b></p>
+    ${pushOn ? `<p class="muted">الحفظ في السيرفر: <b>${pushServerTxt}</b></p>` : ""}
     <p class="muted">تعمل على أندرويد (كروم) حتى لو التطبيق مغلق. على آيفون تعمل فقط إذا ثبّت التطبيق على الشاشة الرئيسية (iOS 16.4+).</p>
     <button class="btn navy" id="eaPushBtn" onclick="eaPushToggle()">${pushOn ? "🔕 إيقاف الإشعارات" : "🔔 تفعيل إشعارات طلبات الانضمام"}</button></div>`;
   const html = `<div class="card"><h2>👑 لوحة الأدمن — ${esc(APP_CONFIG.APP_NAME_AR)}</h2>
