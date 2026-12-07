@@ -654,6 +654,22 @@ function r3bShadowPlay() {
   if (!l) return;
   var p = document.getElementById("r3bShadowPrompt");
   if (p) p.textContent = "👂 اسمع جيداً…";
+  /* يمر عبر speakSafe (إلغاء + فاصل آمن) — إصلاح 2026-12-07: النسخة
+     المباشرة cancel() ثم speak() كانت تُسقط الجملة بصمت في أندرويد. */
+  if (typeof speakSafe === "function") {
+    speakSafe(l.en, (typeof getAccent === "function") ? getAccent() : "en-US", {
+      rate: 0.85,
+      onend: function () {
+        setTimeout(function () {
+          var p2 = document.getElementById("r3bShadowPrompt");
+          if (p2) p2.innerHTML = "🎤 <b>دورك الآن — كرّر الجملة فوراً بنفس الإيقاع!</b>";
+          var b = document.getElementById("r3bShadowSaid");
+          if (b) b.disabled = false;
+        }, 1000);
+      }
+    });
+    return;
+  }
   try {
     if (!window.speechSynthesis) { toast("🔇 النطق غير متاح"); return; }
     speechSynthesis.cancel();
@@ -709,7 +725,7 @@ function renderR3bSong() {
     var last = words[words.length - 1] || "";
     var shown = ln.blank ? words.slice(0, -1).join(" ") : ln.en;
     html += `<div class="task-row" id="r3bSongLine${i}"><div style="flex:1"><p class="en-sentence" dir="ltr">${r3bEnHtml(shown)}${ln.blank ? ' <span class="pill">؟؟؟</span>' : ""}</p></div>
-      <button class="btn small" onclick="r3bSpeak(${JSON.stringify(ln.en)},0.8)">🔊</button></div>`;
+      <button class="btn small" onclick="r3bSongPlayLine(${i})">🔊</button></div>`;
     if (ln.blank) {
       html += `<div class="input-row"><input id="r3bSongIn${i}" placeholder="اكتب الكلمة الناقصة هنا" dir="ltr">
         <button class="btn small green" onclick="r3bSongCheck(${i},${JSON.stringify(last)})">تحقق</button>
@@ -735,6 +751,19 @@ function r3bStopSong() {
   var st = document.getElementById("r3bSongStatus"); if (st) st.textContent = "⏹ توقف التشغيل.";
   var pb = document.getElementById("r3bSongPlayBtn"); if (pb) pb.style.display = "";
   var sb = document.getElementById("r3bSongStopBtn"); if (sb) sb.style.display = "none";
+}
+/* تشغيل سطر واحد من الأغنية: يوقف «تشغيل الكل» أولاً — وإلا أكملت
+   السلسلة كل السطور وابتلعت نقرة السطر (إصلاح 2026-12-07). */
+function r3bSongPlayLine(i) {
+  var songs = r3bSongs(); if (!songs.length) return;
+  if (r3bSongIdx >= songs.length) r3bSongIdx = 0;
+  var s = songs[r3bSongIdx];
+  var ln = (s.lines || [])[i]; if (!ln) return;
+  r3bStopSong();
+  try { document.querySelectorAll("[id^='r3bSongLine']").forEach((el) => el.classList.remove("song-playing")); } catch {}
+  var row = document.getElementById("r3bSongLine" + i); if (row) row.classList.add("song-playing");
+  var st = document.getElementById("r3bSongStatus"); if (st) st.textContent = "🎵 السطر " + (i + 1) + " من " + s.lines.length;
+  r3bSpeak(ln.en, 0.8);
 }
 function r3bPlaySongAll() {
   var songs = r3bSongs(); if (!songs.length) return;

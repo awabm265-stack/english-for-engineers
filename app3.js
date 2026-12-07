@@ -37,7 +37,8 @@ function r3aSoftChime() { r3aTone(523, 0, 0.25, "sine", 0.08); r3aTone(784, 0.15
 /* نطق بصوت محدد (لهجة/صوت جهاز) — دون تعديل speak() */
 function r3aSpeakVoice(text, lang, voiceName) {
   try {
-    if (typeof speakSafe === "function" && !voiceName) { speakSafe(text, lang || "en-US", { rate: 0.85 }); return; }
+    /* يمر عبر speakSafe (إلغاء + فاصل آمن) حتى مع صوت محدد — إصلاح 2026-12-07 */
+    if (typeof speakSafe === "function") { speakSafe(text, lang || "en-US", { rate: 0.85, voiceName: voiceName || undefined }); return; }
     const u = new SpeechSynthesisUtterance(text);
     u.lang = lang || "en-US"; u.rate = 0.85;
     if (voiceName) {

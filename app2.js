@@ -452,6 +452,7 @@ function r2aAuDim(on) {
   if (el) el.classList.toggle("hidden", !on);
 }
 function r2aAuPlayLine(i) {
+  r2aSeqStop = true; /* أوقف «تشغيل الكل» إن كان يعمل — نقرة السطر تتولى */
   const l = (r2aAu.lesson.lines || [])[i]; if (!l) return;
   document.querySelectorAll("[id^=r2aAuLine]").forEach(function (e) { e.classList.remove("focus-line"); });
   const el = document.getElementById("r2aAuLine" + i);
@@ -868,6 +869,7 @@ function renderR2aDialogueDay() {
     }).join("") + '</div></div>';
 }
 function r2aDlgPlayLine(i) {
+  r2aSeqStop = true; /* أوقف «تشغيل الكل» إن كان يعمل — نقرة السطر تتولى */
   const l = (r2aDlg.dlg.lines || [])[i]; if (!l) return;
   document.querySelectorAll("[id^=r2aDlgLine]").forEach(function (e) { e.classList.remove("focus-line"); });
   const el = document.getElementById("r2aDlgLine" + i);
@@ -920,6 +922,7 @@ function r2aPodShow() {
     '<div class="center" style="margin-top:12px"><button class="btn green big" onclick="r2aPodToQuestions()">📝 أسئلة الفهم بعد الحلقة</button></div></div>';
 }
 function r2aPodPlayLine(i) {
+  r2aSeqStop = true; /* أوقف «تشغيل الكل» إن كان يعمل — نقرة السطر تتولى */
   const line = (r2aPod.pod.script || [])[i]; if (!line) return;
   document.querySelectorAll("[id^=r2aPodLine]").forEach(function (e) { e.classList.remove("focus-line"); });
   const el = document.getElementById("r2aPodLine" + i);
@@ -1096,6 +1099,7 @@ function r2aRaStart(i) {
     }).join("") + '</div></div>';
 }
 function r2aRaPlayLine(i) {
+  r2aSeqStop = true; /* أوقف «تشغيل الكل» إن كان يعمل — نقرة السطر تتولى */
   const l = (r2aRa.story.lines || [])[i]; if (!l) return;
   document.querySelectorAll("[id^=r2aRaLine]").forEach(function (e) { e.classList.remove("focus-line"); });
   const el = document.getElementById("r2aRaLine" + i);

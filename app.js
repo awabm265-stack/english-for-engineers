@@ -29,37 +29,86 @@ function speakSlow(text) {
    أسباب الصمت على هواتف أندرويد: (1) لا يوجد صوت إنجليزي مثبّت على الجهاز
    فيفشل speak() بصمت؛ (2) قائمة الأصوات فارغة حتى حدث voiceschanged؛
    (3) جُمل طويلة تُقطع في Chrome على أندرويد. كل مسار هنا يُظهر رسالة
-   واضحة بدل الصمت، ولا يخترع صوتاً غير موجود. */
+   واضحة بدل الصمت، ولا يخترع صوتاً غير موجود.
+   إصلاح 2026-12-07 (السطر الواحد لا ينطق): في Chrome على أندرويد
+   cancel() متزامن مع speak() في نفس المهمة يُسقط الجملة الجديدة بصمت —
+   لذلك نلغي ثم ننطق بعد فاصل 120ms، وآخر طلب فقط هو الذي يُنطق
+   (رقم تسلسلي). وأيضاً خطأ «canceled» كان يستدعي onend فيكمل سلسلة
+   «تشغيل الكل» ويبتلع نقرة السطر الواحد — الآن الإلغاء المقصود يوقف
+   السلسلة بدل إكمالها. */
 function speakSafe(text, lang, opts) {
   opts = opts || {};
   if (!text) return false;
   try {
     if (!window.speechSynthesis) { toast("🔇 النطق غير متاح على هذا الجهاز"); return false; }
     const want = String(lang || getAccent() || "en-US");
+    /* زر النطق المضغوط قبل لحظات (يسجّله مستمع الالتقاط أدناه) — لإظهار
+       حالة «يُشغَّل الآن» عليه. يُقبل فقط إن كان زر نطق (🔊) ونُقر حديثاً. */
+    let btn = null;
+    try {
+      const b = window.__eaTtsClickedBtn, at = window.__eaTtsClickedAt || 0;
+      if (b && Date.now() - at < 1000 && ((b.classList && b.classList.contains("speak-btn")) || (b.textContent || "").includes("🔊"))) btn = b;
+    } catch {}
+    window.__eaTtsClickedBtn = null;
+    /* إعادة النقر على نفس السطر أثناء نطقه = إيقافه. */
+    if (btn && window.__eaTtsPlayingBtn === btn && btn.classList.contains("playing")) {
+      try { speechSynthesis.cancel(); } catch {}
+      try { btn.classList.remove("playing"); } catch {}
+      window.__eaTtsPlayingBtn = null;
+      window.__eaTtsSeq = (window.__eaTtsSeq || 0) + 1; /* أبطل أي نطق مجدول */
+      return false;
+    }
     const u = new SpeechSynthesisUtterance(String(text));
     u.lang = want;
     u.rate = opts.rate || 0.85;
     try {
       const vs = speechSynthesis.getVoices() || [];
-      const v = vs.find((x) => (x.lang || "").toLowerCase() === want.toLowerCase())
+      const v = (opts.voiceName && vs.find((x) => x.name === opts.voiceName))
+        || vs.find((x) => (x.lang || "").toLowerCase() === want.toLowerCase())
         || vs.find((x) => (x.lang || "").toLowerCase().startsWith(want.slice(0, 2).toLowerCase()))
         || vs.find((x) => (x.lang || "").toLowerCase().startsWith("en"));
       if (v) u.voice = v;
     } catch {}
-    if (opts.onend) u.onend = opts.onend;
-    u.onstart = function () { try { window.__eaTtsStarted = true; } catch {} };
+    window.__eaTtsSeq = (window.__eaTtsSeq || 0) + 1;
+    const mySeq = window.__eaTtsSeq;
+    window.__eaTtsStarted = false; /* حارس جديد لكل طلب نطق */
+    let finished = false;
+    function clearPlaying() {
+      try { const p = window.__eaTtsPlayingBtn; if (p && p.isConnected) p.classList.remove("playing"); } catch {}
+      try { if (btn && btn.isConnected) btn.classList.remove("playing"); } catch {}
+      window.__eaTtsPlayingBtn = null;
+    }
+    function done() { if (finished) return; finished = true; clearPlaying(); try { if (opts.onend) opts.onend(); } catch {} }
+    u.onstart = function () {
+      try { window.__eaTtsStarted = true; } catch {}
+      try { if (btn && btn.isConnected) { btn.classList.add("playing"); window.__eaTtsPlayingBtn = btn; } } catch {}
+    };
+    u.onend = function () { done(); };
     u.onerror = function (ev) {
-      try { if (opts.onend) opts.onend(); } catch {}
       const why = (ev && ev.error) || "";
-      if (why === "not-allowed" || why === "canceled") return; /* إيقاف مقصود */
+      /* إيقاف مقصود (إلغاء/رفض/مقاطعة) — لا نكمل السلسلة ولا ننبّه. */
+      if (why === "not-allowed" || why === "canceled" || why === "interrupted") { finished = true; clearPlaying(); return; }
+      done();
       toast("🔇 تعذّر تشغيل الصوت — تأكد أن صوتاً إنجليزياً مثبّتاً على جهازك (Google Text-to-Speech من متجر Play) وأن صوت الهاتف مرفوع");
     };
-    speechSynthesis.cancel();
-    speechSynthesis.speak(u);
+    /* أوقف أي نطق جارٍ، ثم انطق بعد فاصل قصير: cancel() ثم speak() في
+       نفس المهمة يُسقط الجملة في Chrome على أندرويد. الفاصل 120ms مع
+       الرقم التسلسلي يضمن أن آخر طلب فقط هو الذي يُنطق. */
+    try { speechSynthesis.cancel(); } catch {}
+    clearPlaying();
+    setTimeout(() => {
+      try {
+        if (mySeq !== window.__eaTtsSeq) return; /* طلب أحدث أبطل هذا الطلب */
+        if (window.speechSynthesis) { try { speechSynthesis.resume(); } catch {} }
+        speechSynthesis.speak(u);
+      } catch {}
+    }, 120);
     /* حارس: إن لم يبدأ النطق إطلاقاً خلال ثانيتين (بلا خطأ وبلا صوت) أخبر المستخدم مرة واحدة */
     setTimeout(() => {
       try {
+        if (mySeq !== window.__eaTtsSeq) return;
         if (!window.__eaTtsStarted && !speechSynthesis.speaking && !speechSynthesis.pending) {
+          clearPlaying();
           if (!window.__eaTtsWarned) { window.__eaTtsWarned = true; toast("🔇 لم يصدر صوت — جرّب رفع صوت الهاتف، أو ثبّت صوتاً إنجليزياً (Google Text-to-Speech)"); }
         }
       } catch {}
@@ -87,6 +136,18 @@ function unlockAudio() {
    على أندرويد فتُجدول النغمات ولا تُسمع أبداً. */
 try {
   ["pointerdown", "touchstart", "click"].forEach((ev) => document.addEventListener(ev, unlockAudio, { passive: true }));
+} catch {}
+/* تتبّع زر النطق المضغوط لإظهار حالة «يُشغَّل الآن» عليه (إصلاح 2026-12-07):
+   المستمع يعمل في طور الالتقاط فيسجّل الزر قبل تنفيذ onclick، ويسخّن
+   قائمة الأصوات عند كل لمسة (في أندرويد تكون فارغة حتى تُطلب). */
+try {
+  document.addEventListener("click", function (ev) {
+    try { if (window.speechSynthesis) speechSynthesis.getVoices(); } catch {}
+    try {
+      const b = ev.target && ev.target.closest ? ev.target.closest("button") : null;
+      if (b) { window.__eaTtsClickedBtn = b; window.__eaTtsClickedAt = Date.now(); }
+    } catch {}
+  }, true);
 } catch {}
 function soundOn() { try { return localStorage.getItem("ea_sound") !== "0"; } catch { return true; } }
 function setSoundOn(v) { try { localStorage.setItem("ea_sound", v ? "1" : "0"); } catch {} }

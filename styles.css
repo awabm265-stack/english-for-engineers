@@ -144,6 +144,9 @@ label { font-size: 14px; color: var(--muted); display: block; margin-top: 8px; }
 .vocab-item .ar { color: var(--accent); }
 .vocab-item small { display: block; color: var(--muted); font-size: 12px; }
 .speak-btn { background: var(--card2); border: none; color: var(--text); border-radius: 50%; width: 38px; height: 38px; font-size: 18px; cursor: pointer; flex: none; }
+/* حالة «يُشغَّل الآن» على زر النطق (إصلاح 2026-12-07) */
+.speak-btn.playing { background: var(--amber); color: #0f172a; animation: pulse 1s infinite; }
+.btn.playing { outline: 3px solid var(--amber); outline-offset: 1px; }
 .opt { display: block; width: 100%; text-align: right; padding: 13px; margin: 7px 0; border-radius: 12px; border: 1px solid var(--border); background: var(--inner); color: var(--text); cursor: pointer; }
 .opt.correct { background: var(--ok-soft); border-color: var(--ok); color: var(--text); }
 .opt.wrong { background: var(--bad-soft); border-color: var(--bad); color: var(--text); }
