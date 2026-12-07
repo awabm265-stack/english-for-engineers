@@ -1,8 +1,8 @@
 // English for Engineers — Service Worker: يخزّن ملفات التطبيق والدروس
 // على الهاتف من أول زيارة، فتفتح الدروس حتى بدون نت. نسخة مُرقّمة:
 // عند تحديث التطبيق غيّر رقم النسخة هنا فيحذف القديم ويخزّن الجديد.
-const CACHE_NAME = "ea-v3";
-const FILES = ["./", "index.html", "styles.css", "app.js", "content.js", "config.js"];
+const CACHE_NAME = "ea-v4";
+const FILES = ["./", "index.html", "styles.css", "app.js", "app2.js", "app2b.js", "app3.js", "app3b.js", "content.js", "config.js"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((c) => Promise.all(FILES.map((f) => c.add(f).catch(() => {})))).catch(() => {}));
   self.skipWaiting();

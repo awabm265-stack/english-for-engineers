@@ -226,3 +226,98 @@ body.focus-mode #headerHearts, body.focus-mode #headerStreak, body.focus-mode .h
 .chat-input-row { display: flex; gap: 8px; }
 .chat-input-row input { flex: 1; margin: 0; }
 .chat-input-row .btn { width: auto; margin: 0; padding: 12px 18px; }
+
+/* ===== Suggestions 56–156 — new classes (rounds 2 + 3) ===== */
+/* Two-colour rule kept: navy #0f172a + amber #f59e0b only (plus white/black/grey neutrals). */
+
+/* Grids + stat boxes */
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+@media (max-width: 380px) { .grid3 { grid-template-columns: repeat(2, 1fr); } }
+.stat-box { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 10px; text-align: center; }
+.stat-box b { display: block; font-size: 24px; color: var(--accent); }
+.stat-box span { font-size: 12px; color: var(--muted); }
+
+/* Progress bar (track + amber fill) */
+.bar { height: 12px; background: #e5e7eb; border-radius: 99px; overflow: hidden; margin: 8px 0; }
+.bar>i { display: block; height: 100%; background: var(--amber); border-radius: 99px; transition: width .4s; }
+
+/* Pills + tags */
+.pill { display: inline-block; background: var(--navy); color: var(--amber); border-radius: 20px; padding: 4px 12px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.tag { display: inline-block; background: var(--accent-soft); color: var(--text); border: 1px solid var(--amber); border-radius: 20px; padding: 3px 10px; font-size: 12px; font-weight: 700; margin: 2px; }
+
+/* Quiz options — base .opt / .opt.correct / .opt.wrong / .opt:disabled already exist above;
+   only the amber hover/focus border is added here (existing rules untouched). */
+.opt:hover, .opt:focus { border-color: var(--amber); outline: 2px solid var(--amber); outline-offset: 1px; }
+.opt:focus-visible { border-color: var(--amber); outline: 2px solid var(--amber); outline-offset: 1px; }
+
+/* Large word card */
+.word-card { background: var(--card); border: 2px solid var(--amber); border-radius: var(--radius); padding: 28px 16px; margin: 12px 0; text-align: center; }
+.word-card .en-word { font-size: 34px; font-weight: 900; display: block; line-height: 1.3; }
+.word-card .ar { font-size: 20px; color: var(--accent); display: block; margin-top: 8px; }
+
+/* Big timer */
+.timer-big { font-size: 56px; font-weight: 900; color: var(--navy); text-align: center; line-height: 1.2; margin: 10px 0; }
+[data-theme="dark"] .timer-big { color: #fff; }
+
+/* Accent callout box */
+.accent-box { background: var(--accent-soft); border: 1px solid var(--amber); border-radius: var(--radius); padding: 14px; margin: 12px 0; font-size: 15px; line-height: 1.7; }
+
+/* Keyboard key */
+.kbd { display: inline-block; background: var(--card2); border: 1px solid var(--border); border-bottom-width: 3px; border-radius: 8px; padding: 2px 8px; font-size: 14px; font-weight: 700; font-family: inherit; }
+
+/* Modal */
+.modal-back { position: fixed; inset: 0; background: rgba(2,6,23,.6); z-index: 80; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.modal-card { background: var(--card); color: var(--text); border-radius: var(--radius); padding: 20px; max-width: 480px; width: 100%; max-height: 86vh; overflow-y: auto; box-shadow: 0 8px 32px rgba(0,0,0,.35); }
+
+/* Chat bubble */
+.chat-bubble { display: inline-block; background: var(--card2); border: 1px solid var(--border); border-radius: 16px; padding: 10px 14px; margin: 6px 0; font-size: 15px; line-height: 1.6; max-width: 85%; }
+.chat-bubble.me { background: var(--accent-soft); border-color: var(--amber); }
+
+/* Input row (generic flex row: input + button) */
+.input-row { display: flex; gap: 8px; align-items: center; }
+.input-row input, .input-row select { flex: 1; margin: 0; }
+.input-row .btn { width: auto; margin: 0; padding: 12px 18px; flex: none; }
+
+/* Big tree / emoji display */
+.tree-big { font-size: 64px; text-align: center; line-height: 1.2; margin: 10px 0; }
+
+/* Avatar equipment overlay */
+.avatar-gear { position: absolute; font-size: 28px; line-height: 1; pointer-events: none; z-index: 2; }
+.avatar-wrap { position: relative; }
+
+/* Print area (hidden on screen, shown when printing) */
+.print-area { display: none; }
+
+/* Reading focus line + bionic reading */
+.focus-line { background: var(--accent-soft); border-inline-start: 3px solid var(--amber); border-radius: 8px; padding: 6px 10px; }
+.bionic b { color: var(--accent); }
+
+/* ===== Accessibility body-class variants (toggled by app3b.js, persisted in localStorage) ===== */
+body.dyslexic { font-family: Verdana, "Segoe UI", Tahoma, sans-serif; letter-spacing: .06em; line-height: 1.9; }
+body.high-contrast { background: #000; color: #fff; }
+body.high-contrast .card, body.high-contrast .stat-box, body.high-contrast .word-card, body.high-contrast .modal-card { background: #000; color: #fff; border: 2px solid var(--amber); }
+body.high-contrast .muted, body.high-contrast .card .muted { color: #fff; }
+body.high-contrast a { color: var(--amber); }
+body.high-contrast .btn { background: var(--amber); color: #000; border: 2px solid #fff; }
+body.high-contrast .btn.ghost, body.high-contrast .btn.navy, body.high-contrast .btn.blue { background: #000; color: #fff; border: 2px solid var(--amber); }
+body.high-contrast input, body.high-contrast select, body.high-contrast textarea { background: #000; color: #fff; border: 2px solid var(--amber); }
+body.bionic .bionic { line-height: 1.7; }
+body.reduce-motion * { animation: none !important; transition: none !important; }
+body.simple-mode { font-size: 18px; }
+body.simple-mode .drawer-item small { display: none; }
+body.simple-mode .btn { padding: 18px; font-size: 18px; }
+body.one-hand .container { padding-bottom: 140px; }
+body.one-hand .btn { width: 100%; }
+body.data-saver .hero-logo { width: 56px; height: 56px; }
+body.data-saver .tree-big { font-size: 32px; }
+body.line-focus .line:not(.focus-line), body.line-focus [data-line]:not(.focus-line) { opacity: .45; }
+body.line-focus .focus-line { opacity: 1; }
+body.font-large { font-size: 19px; }
+
+/* Print styles */
+@media print {
+  .app-header, .bottom-nav, .drawer, .btn, .toast { display: none !important; }
+  .print-area { display: block; }
+  body { background: #fff; color: #000; }
+}

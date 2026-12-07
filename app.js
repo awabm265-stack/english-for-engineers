@@ -1399,6 +1399,8 @@ function drawerSections() {
     ]},
   ];
   if (me?.is_admin) secs.push({ title: "الأدمن", items: [{ ico: "👑", nav: "admin", name: "لوحة الأدمن", desc: "اعتماد الأعضاء والتقارير" }] });
+  /* امتدادات الجولتين 2 و3 (ملفات app2.js / app2b.js / app3.js / app3b.js) */
+  if (window.EA_DRAWER_FNS) for (const f of window.EA_DRAWER_FNS) { try { secs.push(...f()); } catch {} }
   return secs;
 }
 function renderDrawerNav() {
@@ -1435,6 +1437,7 @@ function route() {
   else if (nav === "stories") renderStories();
   else if (nav === "weeklytest") renderWeeklyTest();
   else if (nav === "monthlyexam") renderMonthlyExam();
+  else if (window.EA_ROUTES && EA_ROUTES[nav]) { try { EA_ROUTES[nav](); } catch (e) { view.innerHTML = `<div class="card center"><h2>حدث خطأ</h2><p class="muted">تعذر فتح هذا القسم — جرّب مرة أخرى.</p><button class="btn" onclick="setNav('home')">رجوع للرئيسية</button></div>`; } }
   else renderHome();
 }
 
@@ -1597,6 +1600,7 @@ async function renderHome() {
     ${track.lessons.map((l) => lessonRow(l)).join("")}</div>`;
   view.innerHTML = `
   ${profileHeroHTML()}
+  ${window.EA_HOME_HTML ? window.EA_HOME_HTML.map((f) => { try { return f(); } catch { return ""; } }).join("") : ""}
   ${rec ? `<div class="card" style="border-color:var(--amber)"><h3>🎯 درسك المقترح</h3><p class="muted">${esc(rec.reason)}</p><button class="btn" onclick="openLesson('${rec.lesson.id}')">ابدأ: ${esc(rec.lesson.titleAr)} — ${esc(rec.lesson.titleEn)} ←</button>${continueHTML()}</div>` : `<div class="card"><h3>🎉 أكملت كل الدروس!</h3><p class="muted">أحسنت — راجع دروسك أو انتظر دروساً جديدة من الأدمن.</p></div>`}
   <div class="card"><h3>🎯 تحدي اليوم — 50 كلمة جديدة</h3><p class="muted">${dailyDone() ? "✅ أكملت تحدي اليوم — تعال غداً لكلمات جديدة!" : "كلمات جديدة بانتظارك، وسلسلتك " + (me.streak || 0) + " يوم تستمر بإكماله!"}</p><button class="btn" onclick="setNav('daily')">🎯 ${dailyDone() ? "مراجعة تحدي اليوم" : "ابدأ تحدي اليوم"}</button></div>
   ${due.length ? `<div class="card" style="border-color:var(--amber)"><h3>📕 مراجعة اليوم</h3><p class="muted">عندك <b>${due.length} كلمة صعبة</b> حان وقت مراجعتها (تكرار متباعد) — راجعها الآن قبل أن تنساها.</p><button class="btn" onclick="setNav('hard')">🔁 ابدأ المراجعة (${due.length})</button></div>` : ""}
