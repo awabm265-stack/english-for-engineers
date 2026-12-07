@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512" role="img" aria-label="English for Engineers logo">
+  <circle cx="50" cy="50" r="47" fill="#0f172a"/>
+  <circle cx="50" cy="50" r="46" fill="none" stroke="#f59e0b" stroke-width="3"/>
+  <!-- خوذة المهندس -->
+  <path d="M50 12c-16 0-28 11-28 27v6h56v-6c0-16-12-27-28-27z" fill="#fbbf24"/>
+  <path d="M50 12c-3 0-5 6-5 12v6h10v-6c0-6-2-12-5-12z" fill="#f59e0b"/>
+  <rect x="18" y="45" width="64" height="7" rx="3.5" fill="#d97706"/>
+  <!-- كتاب مفتوح -->
+  <path d="M50 62c-8-4-18-4-26 0v18c8-4 18-4 26 0 8-4 18-4 26 0V62c-8-4-18-4-26 0z" fill="#fff"/>
+  <path d="M50 62v18" stroke="#cbd5e1" stroke-width="2"/>
+  <path d="M30 68c5-2 11-2 16 0M30 73c5-2 11-2 16 0M54 68c5-2 11-2 16 0M54 73c5-2 11-2 16 0" stroke="#94a3b8" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  <!-- حرف E على الخوذة -->
+  <text x="50" y="40" text-anchor="middle" font-size="22" font-weight="900" fill="#78350f" font-family="Arial, sans-serif">E</text>
+</svg>

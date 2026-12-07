@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f172a">
 <title>English for Engineers — إنجليزي المهندسين</title>
 <link rel="stylesheet" href="styles.css">
@@ -10,11 +10,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="إنجليزي المهندسين">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
+
+<!-- شاشة البداية: تختفي تلقائياً (CSS) أو عند تحميل التطبيق -->
+<div id="splash" aria-hidden="true"><img src="icon.svg" alt="English for Engineers"><div class="splash-name">English for Engineers</div><div class="splash-tag">إنجليزي المهندسين • تعلّم • نافس • تقدّم</div><button id="installBtn" class="btn install-btn" style="display:none" onclick="r4InstallApp()">📲 ثبّت التطبيق</button></div>
 
 <!-- ======= الشعار SVG: خوذة مهندس + حرف E + كتاب إنجليزي ======= -->
 <template id="logo-svg">
@@ -43,7 +46,8 @@
     <div class="hearts-pill" id="headerHearts" title="قلوبك — كل قلب يرجع بعد 15 دقيقة">❤️❤️❤️❤️❤️</div>
     <div class="streak-pill" id="headerStreak">🔥 0</div>
     <div class="header-xp"><b id="headerXp">0</b><span>نقطة XP</span></div>
-    <button class="theme-btn" id="themeToggle" onclick="toggleTheme()" title="تبديل السمة (فاتح / مظلم)">🌙</button>
+    <button class="theme-btn" id="langBtn" onclick="r7ToggleLang()" title="English / عربي">🌐</button>
+    <button class="theme-btn" id="themeToggle" onclick="toggleTheme()" title="تبديل السمة (فاتح / مظلم / تلقائي)">🌙</button>
   </div>
 </header>
 
@@ -65,11 +69,11 @@
 
 <nav class="bottom-nav hidden" id="bottomNav">
   <div class="inner">
-    <button data-nav="home" class="active"><span class="ico">🏠</span>الرئيسية</button>
-    <button data-nav="games"><span class="ico">🎮</span>ألعاب</button>
-    <button data-nav="daily"><span class="ico">🎯</span>تحدي اليوم</button>
-    <button data-nav="board"><span class="ico">🏆</span>الصدارة</button>
-    <button data-nav="settings"><span class="ico">⚙️</span>إعدادات</button>
+    <button data-nav="home" class="active"><span class="ico">🏠</span><span class="nav-label">الرئيسية</span></button>
+    <button data-nav="games"><span class="ico">🎮</span><span class="nav-label">ألعاب</span></button>
+    <button data-nav="daily"><span class="ico">🎯</span><span class="nav-label">تحدي اليوم</span></button>
+    <button data-nav="board"><span class="ico">🏆</span><span class="nav-label">الصدارة</span></button>
+    <button data-nav="settings"><span class="ico">⚙️</span><span class="nav-label">إعدادات</span></button>
   </div>
 </nav>
 
@@ -82,5 +86,9 @@
 <script src="app2b.js"></script>
 <script src="app3.js"></script>
 <script src="app3b.js"></script>
+<script src="app4.js"></script>
+<script src="app5.js"></script>
+<script src="app6.js"></script>
+<script src="app7.js"></script>
 </body>
 </html>

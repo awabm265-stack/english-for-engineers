@@ -1867,8 +1867,10 @@ EA_ROUTES["r3-export"] = renderR3bExport;
 
 window.EA_DRAWER_FNS = window.EA_DRAWER_FNS || [];
 window.EA_DRAWER_FNS.push(function () {
-  var adminOnly = !r3bIsAdmin();
-  return [
+  /* قسم «أدوات الأدمن» لا يُرجَع إطلاقاً لغير الأدمن — العنوان نفسه مخفي،
+     وليس العناصر فقط. «تقرير قابل للطباعة» تقرير شخصي (بياناتي أنا) فينتقل
+     لقسم «تقاريري» الظاهر للجميع. */
+  var secs = [
     { title: "إنجليزي متخصص", items: [
       { ico: "🎧", nav: "r3-shadow", name: "التظليل (Shadowing)", desc: "اسمع وأعد فوراً بنفس الإيقاع" },
       { ico: "🎵", nav: "r3-song", name: "أغنية اليوم", desc: "أكمل الكلمات الناقصة" },
@@ -1886,17 +1888,24 @@ window.EA_DRAWER_FNS.push(function () {
     { title: "إمكانية الوصول", items: [
       { ico: "♿", nav: "r3-a11y", name: "إمكانية الوصول", desc: "خط أوضح، تباين، وقت إضافي…" }
     ]},
-    { title: "أدوات الأدمن", items: [
-      { ico: "📥", nav: "r3-csv-import", name: "استيراد كلمات CSV", desc: "لصق أو ملف → درس جديد", hide: adminOnly },
-      { ico: "📋", nav: "r3-templates", name: "قوالب دروس جاهزة", desc: "انسخ بنية درس واملأها", hide: adminOnly },
-      { ico: "📅", nav: "r3-schedule", name: "جدولة المحتوى", desc: "تاريخ نشر للدرس", hide: adminOnly },
-      { ico: "🖨️", nav: "r3-print-report", name: "تقرير قابل للطباعة", desc: "تقرير تقدم نظيف للطباعة" },
-      { ico: "📅", nav: "r3-attendance", name: "سجل الحضور", desc: "من فتح التطبيق ومن غاب", hide: adminOnly },
-      { ico: "🔤", nav: "r3-words-mgmt", name: "إدارة الكلمات", desc: "تعديل وحذف ودمج المكرر", hide: adminOnly },
-      { ico: "✅", nav: "r3-bulk-approve", name: "موافقة جماعية", desc: "اعتماد كل المعلّقين", hide: adminOnly },
-      { ico: "💾", nav: "r3-export", name: "تصدير المحتوى", desc: "نسخة JSON/CSV احتياطية", hide: adminOnly }
-    ]}
   ];
+  if (r3bIsAdmin()) {
+    secs.push({ title: "أدوات الأدمن", items: [
+      { ico: "📥", nav: "r3-csv-import", name: "استيراد كلمات CSV", desc: "لصق أو ملف → درس جديد" },
+      { ico: "📋", nav: "r3-templates", name: "قوالب دروس جاهزة", desc: "انسخ بنية درس واملأها" },
+      { ico: "📅", nav: "r3-schedule", name: "جدولة المحتوى", desc: "تاريخ نشر للدرس" },
+      { ico: "🖨️", nav: "r3-print-report", name: "تقرير قابل للطباعة", desc: "تقرير تقدم نظيف للطباعة" },
+      { ico: "📅", nav: "r3-attendance", name: "سجل الحضور", desc: "من فتح التطبيق ومن غاب" },
+      { ico: "🔤", nav: "r3-words-mgmt", name: "إدارة الكلمات", desc: "تعديل وحذف ودمج المكرر" },
+      { ico: "✅", nav: "r3-bulk-approve", name: "موافقة جماعية", desc: "اعتماد كل المعلّقين" },
+      { ico: "💾", nav: "r3-export", name: "تصدير المحتوى", desc: "نسخة JSON/CSV احتياطية" }
+    ]});
+  } else {
+    secs.push({ title: "تقاريري", items: [
+      { ico: "🖨️", nav: "r3-print-report", name: "تقرير قابل للطباعة", desc: "تقرير تقدم نظيف للطباعة" }
+    ]});
+  }
+  return secs;
 });
 
 /* خطاف الرئيسية: يسجّل فتح اليوم (153) ويخفي الدروس المجدولة (151) —

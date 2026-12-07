@@ -211,10 +211,11 @@ function addXpToday(n) { const k = xpTodayKey(); localStorage.setItem(k, String(
 function xpToday() { return parseInt(localStorage.getItem(xpTodayKey()) || "0", 10) || 0; }
 
 async function persistMe() {
-  if (DEMO) { const users = demoUsers().map((u) => (u.id === me.id ? me : u)); saveDemoUsers(users); return; }
+  if (DEMO) { const users = demoUsers().map((u) => (u.id === me.id ? me : u)); saveDemoUsers(users); return true; }
   try {
     await sb.from("profiles").update({ username: me.username, xp: me.xp, streak: me.streak, last_active_date: me.last_active_date, lessons_completed: me.lessons_completed, badges: me.badges, level: me.level, daily_done_count: me.daily_done_count, speed_wins: me.speed_wins || 0, daily_done_date: me.daily_done_date || null, words_learned: me.words_learned || 0, exams_done: me.exams_done || 0, league_wins: me.league_wins || 0 }).eq("id", me.id);
-  } catch (e) { toast("⚠️ لم يُحفظ التقدم على السيرفر — تحقق من النت"); }
+    return true;
+  } catch (e) { return false; }
 }
 function touchStreak() {
   const t = todayStr();
@@ -253,7 +254,7 @@ async function checkBadges() {
 /* ================= الدفعة الثانية: ترحيب + كلمات صعبة ومحفوظة + تقرير أسبوعي + شهادات + استئناف + تواصل + مشاركة + بدون نت + تذكير سلسلة + تحدي أسبوعي + جمل يومية + امتحان + هدف يومي + نطق الجمل + تحدي سرعة + قفل + تركيز + ملخص درس ================= */
 /* كلها خفيفة على النت الضعيف (نص فقط، بلا صور أو ملفات خارجية) وخاصة بالهاتف فقط حيث يلزم — لا بيانات جديدة تُرسل للسيرفر ولا تظهر لغير الأصدقاء. */
 
-const APP_LINK = "https://english-for-engineers.tiiny.site/";
+const APP_LINK = "https://awabm265-stack.github.io/english-for-engineers/";
 
 /* ---------- احتفال: قصاصات ملوّنة CSS فقط، بلا صوت وبلا صور ---------- */
 function celebrate() {
@@ -634,6 +635,8 @@ async function loadChatMsgs() {
     try { const { data } = await sb.from("group_messages").select("*").order("created_at", { ascending: false }).limit(30); msgs = (data || []).reverse(); }
     catch { try { msgs = JSON.parse(localStorage.getItem("ea_chat") || "[]"); } catch { msgs = []; } }
   }
+  // سطور القصة الجماعية [STORY] وتحدي النطق [PRON] تُحفظ في نفس الجدول لكنها لا تظهر في الدردشة
+  msgs = msgs.filter((m) => !(m.body || "").startsWith("[STORY]") && !(m.body || "").startsWith("[PRON"));
   box.innerHTML = msgs.length ? msgs.map((m) => `<div class="chat-msg ${m.user_id === me.id ? "me" : ""}"><b>${esc(m.username)}</b> ${esc(m.body)}<small>${timeAgo(m.created_at)}</small></div>`).join("") : `<p class="muted">لا رسائل بعد — كن أول من يكتب! 🇬🇧</p>`;
   box.scrollTop = box.scrollHeight;
 }
@@ -850,13 +853,14 @@ async function endExam() {
 
 /* ---------- السمة وحجم الخط ---------- */
 function getTheme() { return localStorage.getItem("ea_theme") || "light"; }
+function resolveTheme() { const th = getTheme(); if (th !== "auto") return th; try { return window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } catch { return "light"; } }
 function applyTheme() {
   const th = getTheme();
-  document.documentElement.dataset.theme = th;
+  document.documentElement.dataset.theme = resolveTheme();
   document.documentElement.style.fontSize = localStorage.getItem("ea_font") === "large" ? "18px" : "";
-  const b = $("#themeToggle"); if (b) b.textContent = th === "dark" ? "☀️" : "🌙";
+  const b = $("#themeToggle"); if (b) b.textContent = th === "auto" ? "🌗" : resolveTheme() === "dark" ? "☀️" : "🌙";
 }
-function toggleTheme() { localStorage.setItem("ea_theme", getTheme() === "dark" ? "light" : "dark"); applyTheme(); toast(getTheme() === "dark" ? "🌙 السمة المظلمة" : "☀️ السمة الفاتحة"); }
+function toggleTheme() { const next = getTheme() === "light" ? "dark" : getTheme() === "dark" ? "auto" : "light"; localStorage.setItem("ea_theme", next); applyTheme(); toast(next === "dark" ? "🌙 السمة المظلمة" : next === "auto" ? "🌗 سمة تلقائية — تتبع جهازك" : "☀️ السمة الفاتحة"); }
 function toggleFontSize() { const big = localStorage.getItem("ea_font") === "large"; localStorage.setItem("ea_font", big ? "normal" : "large"); applyTheme(); toast(big ? "🔤 حجم الخط العادي" : "🔤🔍 حجم الخط أكبر"); }
 
 /* ---------- القلوب: 5 قلوب، كل قلب يرجع بعد 15 دقيقة من خسارته ---------- */
@@ -1044,6 +1048,7 @@ async function renderProfile() {
   <div class="badge-grid">${BADGES.map((b) => `<div class="badge ${me.badges?.includes(b.id) ? "" : "locked"}"><span class="ico">${b.icon}</span>${esc(b.name)}<br><small class="muted">${esc(b.desc)}</small></div>`).join("")}</div></div>
   ${(() => { let dates = {}; try { dates = JSON.parse(localStorage.getItem("ea_badge_dates_" + me.id) || "{}"); } catch {} const got = (me.badges || []).map((id) => ({ b: BADGES.find((x) => x.id === id), date: dates[id] })).filter((x) => x.b); return `<div class="card"><h3>📜 سجل إنجازاتي</h3>${got.length ? got.map((x) => `<div class="task-row"><div><b>${x.b.icon} ${esc(x.b.name)}</b><span class="muted">${esc(x.b.desc)}</span></div><small class="muted">${esc(x.date || "")}</small></div>`).join("") : `<p class="muted">لا إنجازات بعد — أكمل درساً أو تحدياً لتحصل على أول وسام!</p>`}</div>`; })()}
   ${weeklyReportHTML()}
+  ${window.r4ProfileExtrasHTML ? window.r4ProfileExtrasHTML() : ""}${window.r7ProfileExtrasHTML ? window.r7ProfileExtrasHTML() : ""}
   <div class="card"><h3>🎓 شهاداتي (${getCerts().length})</h3>
   ${getCerts().length ? getCerts().map((c) => `<div class="task-row"><div><b>مستوى ${esc(c.levelName)} (${esc(c.levelCode)})</b><span class="muted">📅 ${esc(c.date)}</span></div><button class="btn small blue" onclick="renderCertificate('${esc(c.levelId)}')">عرض 🎓</button></div>`).join("") : `<p class="muted">أكمل 4 دروس من مستوى واحد لتحصل على شهادتك الأولى 🎓</p>`}</div>
   ${iAmLeader ? `<div class="card" style="border-color:gold"><h3>🏆 بطل الأسبوع!</h3><p class="muted">أنت متصدر تحدي الأسبوع بين أصدقائك هذا الأسبوع — ${leader.points} نقطة — واصل التعلم لتحافظ على اللقب! 👑</p></div>` : ""}`;
@@ -1407,8 +1412,8 @@ function renderDrawerNav() {
   const el = $("#drawerNav"); if (!el) return;
   el.innerHTML = drawerSections().map((s) => `<div class="drawer-sec">${esc(s.title)}</div>` + s.items.filter((i) => !i.hide).map((i) => `<button class="drawer-item" onclick="drawerGo('${i.nav}')"><span class="ico">${i.ico}</span><span style="flex:1">${esc(i.name)}${i.badge ? ` <span style="background:var(--amber);color:#111;border-radius:10px;padding:1px 7px;font-size:11px">${i.badge}</span>` : ""}<small>${esc(i.desc)}</small></span><span>‹</span></button>`).join("")).join("");
 }
-function openDrawer() { renderDrawerNav(); $("#drawerOverlay").classList.add("open"); $("#drawer").classList.add("open"); }
-function closeDrawer() { $("#drawerOverlay").classList.remove("open"); $("#drawer").classList.remove("open"); }
+function openDrawer() { renderDrawerNav(); document.body.classList.add("drawer-open"); $("#drawerOverlay").classList.add("open"); $("#drawer").classList.add("open"); }
+function closeDrawer() { document.body.classList.remove("drawer-open"); $("#drawerOverlay").classList.remove("open"); $("#drawer").classList.remove("open"); }
 function drawerGo(n) { closeDrawer(); if (n === "admin") { renderAdmin(); return; } setNav(n); }
 
 function route() {
@@ -1468,6 +1473,8 @@ function renderAuth() {
       <button class="btn green" onclick="doSignup()">إنشاء حسابي 🎓</button>
       <p class="muted">بعد التسجيل حسابك يبقى <b>قيد الانتظار</b> حتى يوافق عليك الأدمن (أواب) — أول حساب يُنشأ في التطبيق هو الأدمن تلقائياً.</p>
     </div>
+    <button class="btn ghost" onclick="r4GuestLogin()">🚀 جرّب كضيف بدون تسجيل</button>
+    <p class="muted">وضع الضيف: جرّب الدروس على هذا الهاتف فقط — أنشئ حساباً لاحقاً لحفظ تقدمك ومزامنته.</p>
   </div>`;
 }
 function showAuthTab(t) {
@@ -1767,6 +1774,7 @@ async function renderAdmin() {
     <h3 style="margin-top:12px">📡 نشاط حي — من يتعلم الآن؟</h3>
     ${feed.map((f) => `<div class="feed-item"><span class="ico">${KIND_ICON[f.kind] || "📌"}</span><div><b>${esc(f.username)}</b> ${esc(f.text)}<small>${timeAgo(f.created_at)} ${isLive(f.created_at) ? "• 🟢 يتعلم الآن" : ""}</small></div></div>`).join("") || "<p class='muted'>لا نشاط بعد.</p>"}
     ${reportHTML}
+    ${window.r4AdminExtrasHTML ? await window.r4AdminExtrasHTML() : ""}
     ${adminGroupChallengeFormHTML()}
     ${suggHTML}
     ${adminCourseFormHTML()}
@@ -1799,7 +1807,14 @@ async function renderSettings() {
   <label>مستواي التعليمي (تقدر تغيره في أي وقت — ومسار دروسك يتغير معه)</label>
   <select id="setLevel">${levelOptions(me.level)}</select>
   <button class="btn blue" onclick="goProfile()">👤 ملفي الشخصي — الاسم والصورة والأوسمة</button>
-  <button class="btn ghost" onclick="toggleTheme()">🌙 / ☀️ تبديل السمة (فاتح / مظلم)</button>
+  <button class="btn ghost" onclick="toggleTheme()">🌙 / ☀️ تبديل السمة (فاتح / مظلم / تلقائي)</button>
+  <label>السمة — فاتح / مظلم / تلقائي (يتبع جهازك)</label>
+  <select id="setTheme" onchange="r5SetTheme(this.value)"><option value="light" ${getTheme() === "light" ? "selected" : ""}>☀️ فاتح</option><option value="dark" ${getTheme() === "dark" ? "selected" : ""}>🌙 مظلم</option><option value="auto" ${getTheme() === "auto" ? "selected" : ""}>🌗 تلقائي</option></select>
+  <label>⏰ تذكير بوقتي المفضل (ساعة يومية)</label>
+  <input id="remindHourInput" type="time" value="${(() => { try { return localStorage.getItem("ea_remind_hour") || ""; } catch { return ""; } })()}">
+  <button class="btn" onclick="r5SaveRemindHour()">حفظ وقت التذكير 💾</button>
+  <label>🔔 التذكيرات داخل التطبيق</label>
+  <select id="remindersToggle" onchange="r5SetReminders(this.value)"><option value="1" ${(() => { try { return (localStorage.getItem("ea_reminders_on") || "1") === "1" ? "selected" : ""; } catch { return "selected"; } })()}>مفعّلة</option><option value="0" ${(() => { try { return (localStorage.getItem("ea_reminders_on") || "1") === "0" ? "selected" : ""; } catch { return ""; } })()}>متوقفة</option></select>
   <button class="btn ghost" onclick="toggleFontSize()">🔤 تكبير الخط / تصغيره</button>
   <button class="btn" onclick="changeLevel()">حفظ المستوى 💾</button>
   <label>🎯 هدفي اليومي من النقاط (بين 10 و 1000 — افتراضي 50)</label>
@@ -1808,6 +1823,8 @@ async function renderSettings() {
   <button class="btn ghost" onclick="shareApp()">📣 شارك التطبيق مع صديق</button>
   <label>النطق (استماع)</label><p class="muted">اضغط 🔊 بجانب أي كلمة لتسمع نطقها، و🗣️ لتسمع جملتها كاملة. يشتغل بأصوات الهاتف المدمجة (Text-to-Speech) — بدون نت إضافي.</p>
   <p class="muted">التطبيق: <b>${esc(APP_CONFIG.APP_NAME)}</b></p>
+  <button class="btn ghost" onclick="r7ResetProgress()">🔄 إعادة تعيين تقدمي (يمسح النقاط والدروس)</button>
+  <button class="btn ghost" onclick="r4DeleteAccount()">🗑️ احذف حسابي وامسح بياناتي</button>
   <button class="btn ghost" onclick="signOut()">تسجيل الخروج 🚪</button></div>
   <div class="card"><h2>🔊 الصوت والنطق</h2>
   <label>أصوات التفاعل (احتفال، إجابة صح/غلط)</label>
@@ -1858,7 +1875,7 @@ async function searchFriendByName() {
 }
 /* ---------- نسخة احتياطية للتقدم: تنزيل واستعادة ---------- */
 function exportProgress() {
-  const data = { app: "english-for-engineers", version: 1, exported: todayStr(), me, hearts: heartsState(), stages: doneStages(), hard: getHard(), favs: getFavs(), srs: getSrs(), weeklog: getWeekLog(), certs: getCerts(), goal: getDailyGoal() };
+  const data = { app: "english-for-engineers", version: 2, exported: todayStr(), me, hearts: heartsState(), stages: doneStages(), hard: getHard(), favs: getFavs(), srs: getSrs(), weeklog: getWeekLog(), certs: getCerts(), goal: getDailyGoal(), notes: (typeof r4GetNotes === "function" ? r4GetNotes() : []), mistakes: (typeof r4GetMistakes === "function" ? r4GetMistakes() : []), prefs: (typeof r4GetPrefs === "function" ? r4GetPrefs() : {}) };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "english-progress-" + todayStr() + ".json"; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
@@ -1877,6 +1894,9 @@ async function importProgress(input) {
     if (data.srs) saveSrs(data.srs);
     if (data.weeklog) try { localStorage.setItem(weekLogKey(), JSON.stringify(data.weeklog)); } catch {}
     if (data.certs) saveCerts(data.certs);
+    if (data.notes && typeof r4SaveNotes === "function") r4SaveNotes(data.notes);
+    if (data.mistakes && typeof r4SaveMistakes === "function") r4SaveMistakes(data.mistakes);
+    if (data.prefs && typeof r4ApplyPrefs === "function") r4ApplyPrefs(data.prefs);
     await persistMe(); toast("✅ تمت استعادة نسختك الاحتياطية!"); renderHome();
   } catch { toast("⚠️ تعذّرت قراءة الملف — تأكد أنه ملف النسخة الاحتياطية"); }
 }
@@ -1922,10 +1942,11 @@ function renderLesson() {
     <h2>${esc(l.titleAr)} — ${esc(l.titleEn)}</h2>
     <p class="muted">📖 <b>شرح سريع:</b> ${esc(l.lecture)}</p>
     <p class="muted">✏️ <b>قاعدة:</b> ${esc(l.grammar)}</p>
-    <h3>📚 الكلمات (${l.vocab.length}) — اضغط 🔊 لتسمع النطق، 🗣️ لتسمع الجملة كاملة، ⭐ لحفظ الكلمة</h3>
+    <h3>📚 الكلمات (${l.vocab.length}) — اضغط 🔊 لتسمع النطق، 🗣️ لتسمع الجملة كاملة، ⭐ لحفظ الكلمة • واضغط على أي كلمة إنجليزية لترى معناها فوراً</h3>
     <div class="vocab">${l.vocab.map((w) => `<div class="vocab-item"><div><b>${esc(w.en)}</b> <span class="ar">${esc(w.ar)}</span><small>${esc(w.pron)} • ${esc(w.ex)} — ${esc(w.exAr)}</small></div>${recButtonsHTML(w)}</div>`).join("")}</div>
     ${isFocus() ? "" : `<p class="muted">❤️ قلوبك: <b>${heartsHTML()}</b> — كل إجابة خاطئة تكلفك قلباً، وكل قلب يرجع بعد 15 دقيقة.</p>`}
-    <button class="btn green" onclick="startLessonQuiz()">ابدأ التمارين ✍️ — لازم تجيب 60% على الأقل عشان الدرس يتحسب</button></div>`;
+    <button class="btn green" onclick="startLessonQuiz()">ابدأ التمارين ✍️ — لازم تجيب 60% على الأقل عشان الدرس يتحسب</button>
+    <button class="btn ghost small" onclick="r4ReportLesson('${l.id}')">🐛 أبلغ عن خطأ في هذا الدرس</button></div>`;
     refreshRecButtons();
     if (l.vocab && l.vocab[0]) setTimeout(() => speak(l.vocab[0].en), 600); // نطق تلقائي لأول كلمة عند فتح الدرس
     return;
@@ -1977,6 +1998,7 @@ async function finishLesson() {
   <h2>${passed ? "أحسنت! الدرس مكتمل" : "حاول مرة أخرى"}</h2>
   <p>نتيجتك: <b>${s.correct}/${s.questions.length} (${pct}%)</b> — المطلوب 60% على الأقل.</p>${extra}
   ${newCert ? `<div class="banner ok">🎓 <b>مبروك! أكملت مستوى «${esc(newCert.levelName)}» كاملاً — حصلت على شهادة!</b></div><button class="btn blue" onclick="renderCertificate('${esc(newCert.levelId)}')">🎓 عرض شهادتي</button>` : ""}
+  ${passed ? `<div style="margin:10px 0">${window.r7RateLessonHTML ? window.r7RateLessonHTML(l.id) : ""}</div>` : ""}
   ${passed ? `<button class="btn green" onclick="setNav('home')">متابعة التعلم ←</button>` : `<button class="btn" onclick="openLesson('${l.id}')">إعادة الدرس 🔄</button>`}
   <button class="btn ghost" onclick="setNav('home')">رجوع للرئيسية</button></div>
   ${summaryHTML}`;
