@@ -1904,6 +1904,67 @@ async function submitWordSuggestion() {
   toast("💡 تم إرسال اقتراحك للأدمن — لو اعتمده يظهر في تحدي اليوم"); renderSettings();
 }
 
+/* ---------- إشعارات فورية (Web Push) لطلبات الانضمام — للأدمن فقط ---------- */
+// يعمل على أندرويد (كروم) حتى لو التطبيق مغلق. على آيفون يعمل فقط إذا ثُبِّت
+// التطبيق على الشاشة الرئيسية (iOS 16.4+). الاشتراك يُحفظ في جدول
+// push_subscriptions (part15-push.sql)؛ والإرسال يتم من دالة Supabase
+// notify-admin عند تسجيل عضو جديد (status = 'pending').
+function eaPushSupported() {
+  return ("serviceWorker" in navigator) && ("PushManager" in window) && ("Notification" in window) && !!APP_CONFIG.VAPID_PUBLIC_KEY;
+}
+function eaPushB64ToU8(s) {
+  const pad = "=".repeat((4 - (s.length % 4)) % 4);
+  const b64 = (s + pad).replace(/-/g, "+").replace(/_/g, "/");
+  const raw = atob(b64);
+  const out = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+  return out;
+}
+async function eaPushCurrent() {
+  try {
+    if (!("serviceWorker" in navigator)) return null;
+    const reg = await navigator.serviceWorker.ready;
+    return await reg.pushManager.getSubscription();
+  } catch { return null; }
+}
+async function eaPushSave(sub) {
+  try {
+    if (DEMO || !sb) return false;
+    const j = sub.toJSON();
+    const { error } = await sb.from("push_subscriptions").upsert({ user_id: me.id, endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth }, { onConflict: "endpoint" });
+    if (error) { toast("⚠️ تم الاشتراك في المتصفح لكن لم يُحفظ في السيرفر: " + (error.message || "")); return false; }
+    return true;
+  } catch { return false; }
+}
+async function eaPushDelete(endpoint) {
+  try { if (!DEMO && sb) await sb.from("push_subscriptions").delete().eq("endpoint", endpoint); } catch {}
+}
+async function eaPushToggle() {
+  if (!me?.is_admin) return toast("⛔ هذه الميزة للأدمن فقط");
+  if (!eaPushSupported()) return toast("⚠️ هذا المتصفح لا يدعم الإشعارات الفورية — جرّب كروم على أندرويد");
+  if (DEMO) return toast("⚠️ الإشعارات تحتاج السيرفر — لن تعمل في الوضع التجريبي المحلي");
+  try {
+    if (Notification.permission === "denied") return toast("⛔ الإشعارات محظورة من إعدادات المتصفح — فعّلها من إعدادات الموقع ثم حاول مجدداً");
+    if (Notification.permission === "default") {
+      const p = await Notification.requestPermission();
+      if (p !== "granted") return toast("⚠️ لم يتم منح إذن الإشعارات");
+    }
+    const reg = await navigator.serviceWorker.ready;
+    const cur = await reg.pushManager.getSubscription();
+    if (cur) {
+      const ep = cur.endpoint;
+      await cur.unsubscribe();
+      await eaPushDelete(ep);
+      toast("🔕 تم إيقاف إشعارات طلبات الانضمام");
+    } else {
+      const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: eaPushB64ToU8(APP_CONFIG.VAPID_PUBLIC_KEY) });
+      const ok = await eaPushSave(sub);
+      if (ok) toast("🔔 تم تفعيل إشعارات طلبات الانضمام — سيصلك إشعار فور تسجيل عضو جديد حتى لو التطبيق مغلق");
+    }
+  } catch (e) { toast("⚠️ تعذر تفعيل الإشعارات: " + (e && e.message ? e.message : "")); }
+  renderAdmin();
+}
+
 let adminRefreshTimer = null; // مؤقت التحديث التلقائي للوحة الأدمن (30 ثانية)
 async function renderAdmin() {
   if (!me?.is_admin) return toast("⛔ هذه اللوحة للأدمن فقط");
@@ -1914,6 +1975,7 @@ async function renderAdmin() {
   const feed = await loadActivity(15, true); // نشاط الكل يظهر للأدمن فقط في لوحته
   const reportHTML = await adminWeeklyReportHTML();
   const suggHTML = await adminSuggestionsHTML();
+  const pushSub = await eaPushCurrent(); // اشتراك الإشعارات الفورية الحالي (null إن لم يكن مفعّلاً)
   const box = $("#adminBox");
   const diagMode = DEMO ? "وضع تجريبي محلي ⚠️ — البيانات على هذا الجهاز فقط" : "متصل بالسيرفر ✅";
   const diagLib = (typeof window.supabase !== "undefined" && window.supabase) ? "محمّلة ✅" : "غير محمّلة ❌";
@@ -1927,9 +1989,15 @@ async function renderAdmin() {
     <p class="muted">المعتمدون: <b>${board.length}</b> • بانتظار الموافقة: <b>${pending.length}</b></p>
     <p class="muted">آخر خطأ من استعلام profiles: <b>${diagErr}</b></p>
     <p class="muted">آخر تحديث: <b>${lastUpdate}</b> • يتحدث تلقائياً كل 30 ثانية</p></div>`;
+  const pushOn = !!pushSub;
+  const pushCard = `<div class="card" id="eaPushCard" style="border:2px solid #0f172a;margin:12px 0"><h3>🔔 إشعارات طلبات الانضمام</h3>
+    <p class="muted">الحالة: <b>${pushOn ? "مفعّلة ✅ — سيصلك إشعار فور تسجيل عضو جديد" : "متوقفة ⏳"}</b></p>
+    <p class="muted">تعمل على أندرويد (كروم) حتى لو التطبيق مغلق. على آيفون تعمل فقط إذا ثبّت التطبيق على الشاشة الرئيسية (iOS 16.4+).</p>
+    <button class="btn navy" id="eaPushBtn" onclick="eaPushToggle()">${pushOn ? "🔕 إيقاف الإشعارات" : "🔔 تفعيل إشعارات طلبات الانضمام"}</button></div>`;
   const html = `<div class="card"><h2>👑 لوحة الأدمن — ${esc(APP_CONFIG.APP_NAME_AR)}</h2>
     <p class="muted">أنت الأدمن. الأعضاء المعتمدون: <b>${board.length}/${APP_CONFIG.MAX_USERS}</b> • بانتظار الموافقة: <b>${pending.length}</b></p>
     ${diagHTML}
+    ${pushCard}
     ${pending.length ? pending.map((u) => `<div class="task-row"><div><b>${esc(u.username)}</b><span class="muted">${esc(u.email)} • مستوى: ${esc(levelOf(u.level).nameAr)} • ${timeAgo(u.created_at)}</span></div><div><button class="btn small green" onclick="approveUser('${u.id}',true)">اعتماد ✅</button><button class="btn small ghost" onclick="approveUser('${u.id}',false)">رفض ❌</button></div></div>`).join("") : `<p class="muted">✅ لا طلبات بانتظار الموافقة.</p>`}
     <h3 style="margin-top:12px">👥 الأعضاء المعتمدون</h3>
     ${board.map((u) => `<p class="muted">• ${esc(u.username)} — ${u.xp || 0} XP • ${(u.lessons_completed || []).length} دروس • 🔥 ${u.streak || 0} ${u.is_admin ? "👑 أدمن" : ""}</p>`).join("") || "<p class='muted'>لا أحد بعد.</p>"}
@@ -2465,6 +2533,14 @@ async function startApp() {
   if (me && me.status === "approved") dailyLoginReward();
   lastSeenActivity = new Date().toISOString();
   setInterval(pollActivity, 30000);
+  // فتح لوحة الأدمن مباشرة عند الضغط على إشعار طلب انضمام (?admin=1)
+  try {
+    const q = new URLSearchParams(location.search);
+    if (q.get("admin") === "1" && me?.is_admin) {
+      history.replaceState(null, "", location.pathname);
+      renderAdmin();
+    }
+  } catch {}
 }
 window.addEventListener("load", async () => {
   applyTheme(); applyFocus();

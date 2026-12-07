@@ -10,6 +10,10 @@ const APP_CONFIG = {
   SUPABASE_URL: "https://vgtmrosmiecqzgrwvnnh.supabase.co",  // مشروع أواب: english-for-engineers
   SUPABASE_ANON_KEY: "sb_publishable_S_Zz166MR0mahnnnmlkLgA_rbVOOqxt",     // المفتاح العام Publishable — وليس service_role أبداً
 
+  // مفتاح VAPID العام للإشعارات الفورية (Web Push) — عام بالتصميم وآمن للنشر.
+  // المفتاح الخاص لا يوجد هنا أبداً — موجود فقط في أسرار دالة Supabase (PUSH-SECRETS.md).
+  VAPID_PUBLIC_KEY: "BAY_wNdI3val_eZ9ASewD6XwA5C2D0JtfhKlBNqsppW3kJc7_PonBSxbXdvzVua_1u2lU9fHyczKGAV6UZraTeY",
+
   // ===== الاسم والشعار — غيّرهم من هنا فقط، ويتغيرون في كل الواجهة =====
   APP_NAME_EN: "English for Engineers", // الاسم الإنجليزي النهائي
   APP_NAME_AR: "إنجليزي المهندسين",      // الاسم العربي النهائي
