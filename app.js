@@ -1413,17 +1413,20 @@ async function loadMe() {
 function signOut() { if (!DEMO) sb.auth.signOut(); localStorage.removeItem(LS_SESSION); me = null; nav = "home"; route(); }
 
 /* ---------- لوحة الصدارة: الأصدقاء المقبولون + أنا فقط (الأدمن يرى الكل في لوحته) ---------- */
+// آخر خطأ من استعلام profiles (للتشخيص في لوحة الأدمن) — يُصفَّر في بداية renderAdmin
+window.__eaProfilesError = null;
+function eaSetProfilesError(e) { if (!e) return; window.__eaProfilesError = (e.message || String(e)) + (e.code ? " (" + e.code + ")" : ""); }
 async function loadBoard(adminScope = false) {
   const approved = DEMO
     ? demoUsers().filter((u) => u.status === "approved").sort((a, b) => (b.xp || 0) - (a.xp || 0))
-    : (await (async () => { try { const { data } = await sb.from("profiles").select("*").eq("status", "approved").order("xp", { ascending: false }).limit(10); return data || []; } catch { return []; } })());
+    : (await (async () => { try { const { data, error } = await sb.from("profiles").select("*").eq("status", "approved").order("xp", { ascending: false }).limit(10); if (error) eaSetProfilesError(error); return data || []; } catch (e) { eaSetProfilesError(e); return []; } })());
   if (adminScope && me?.is_admin) return approved;
   const ids = await loadFriendIds(); ids.add(me.id);
   return approved.filter((u) => ids.has(u.id));
 }
 async function loadPending() {
   if (DEMO) return demoUsers().filter((u) => u.status === "pending");
-  try { const { data } = await sb.from("profiles").select("*").eq("status", "pending").order("created_at", { ascending: true }); return data || []; } catch { return []; }
+  try { const { data, error } = await sb.from("profiles").select("*").eq("status", "pending").order("created_at", { ascending: true }); if (error) eaSetProfilesError(error); return data || []; } catch (e) { eaSetProfilesError(e); return []; }
 }
 async function setApproval(userId, approve) {
   if (DEMO) {
@@ -1901,16 +1904,32 @@ async function submitWordSuggestion() {
   toast("💡 تم إرسال اقتراحك للأدمن — لو اعتمده يظهر في تحدي اليوم"); renderSettings();
 }
 
+let adminRefreshTimer = null; // مؤقت التحديث التلقائي للوحة الأدمن (30 ثانية)
 async function renderAdmin() {
   if (!me?.is_admin) return toast("⛔ هذه اللوحة للأدمن فقط");
+  if (adminRefreshTimer) { clearInterval(adminRefreshTimer); adminRefreshTimer = null; }
+  window.__eaProfilesError = null; // يُصفَّر قبل الاستعلامات المباشرة لالتقاط أي خطأ جديد
   const pending = await loadPending();
   const board = await loadBoard(true); // الأدمن وحده يرى كل الأعضاء المعتمدين هنا
   const feed = await loadActivity(15, true); // نشاط الكل يظهر للأدمن فقط في لوحته
   const reportHTML = await adminWeeklyReportHTML();
   const suggHTML = await adminSuggestionsHTML();
   const box = $("#adminBox");
+  const diagMode = DEMO ? "وضع تجريبي محلي ⚠️ — البيانات على هذا الجهاز فقط" : "متصل بالسيرفر ✅";
+  const diagLib = (typeof window.supabase !== "undefined" && window.supabase) ? "محمّلة ✅" : "غير محمّلة ❌";
+  const diagErr = window.__eaProfilesError ? esc(window.__eaProfilesError) : "لا يوجد خطأ ✅";
+  const _ud = new Date();
+  const lastUpdate = String(_ud.getHours()).padStart(2, "0") + ":" + String(_ud.getMinutes()).padStart(2, "0");
+  const diagHTML = `<div class="card" id="eaDiagCard" style="border:2px solid #f59e0b;margin:12px 0"><h3>🔧 حالة الاتصال</h3>
+    <p class="muted">الوضع: <b>${diagMode}</b></p>
+    <p class="muted">البريد الحالي: <b>${esc(me?.email || "—")}</b></p>
+    <p class="muted">مكتبة Supabase: <b>${diagLib}</b></p>
+    <p class="muted">المعتمدون: <b>${board.length}</b> • بانتظار الموافقة: <b>${pending.length}</b></p>
+    <p class="muted">آخر خطأ من استعلام profiles: <b>${diagErr}</b></p>
+    <p class="muted">آخر تحديث: <b>${lastUpdate}</b> • يتحدث تلقائياً كل 30 ثانية</p></div>`;
   const html = `<div class="card"><h2>👑 لوحة الأدمن — ${esc(APP_CONFIG.APP_NAME_AR)}</h2>
     <p class="muted">أنت الأدمن. الأعضاء المعتمدون: <b>${board.length}/${APP_CONFIG.MAX_USERS}</b> • بانتظار الموافقة: <b>${pending.length}</b></p>
+    ${diagHTML}
     ${pending.length ? pending.map((u) => `<div class="task-row"><div><b>${esc(u.username)}</b><span class="muted">${esc(u.email)} • مستوى: ${esc(levelOf(u.level).nameAr)} • ${timeAgo(u.created_at)}</span></div><div><button class="btn small green" onclick="approveUser('${u.id}',true)">اعتماد ✅</button><button class="btn small ghost" onclick="approveUser('${u.id}',false)">رفض ❌</button></div></div>`).join("") : `<p class="muted">✅ لا طلبات بانتظار الموافقة.</p>`}
     <h3 style="margin-top:12px">👥 الأعضاء المعتمدون</h3>
     ${board.map((u) => `<p class="muted">• ${esc(u.username)} — ${u.xp || 0} XP • ${(u.lessons_completed || []).length} دروس • 🔥 ${u.streak || 0} ${u.is_admin ? "👑 أدمن" : ""}</p>`).join("") || "<p class='muted'>لا أحد بعد.</p>"}
@@ -1925,6 +1944,13 @@ async function renderAdmin() {
     <button class="btn ghost small" onclick="renderAdmin()">تحديث 🔄</button></div>`;
   if (box) { box.innerHTML = html; box.scrollIntoView({ behavior: "smooth" }); }
   else { view.innerHTML = html + `<button class="btn ghost" onclick="setNav('home')">← رجوع للرئيسية</button>`; }
+  // تحديث تلقائي كل 30 ثانية ما دامت اللوحة مفتوحة — لظهور طلبات الانضمام فور وصولها
+  adminRefreshTimer = setInterval(async () => {
+    const stillOpen = !!document.getElementById("eaDiagCard");
+    if (!stillOpen) { clearInterval(adminRefreshTimer); adminRefreshTimer = null; window.__eaAdminRefreshTimer = null; return; }
+    await renderAdmin();
+  }, 30000);
+  window.__eaAdminRefreshTimer = adminRefreshTimer;
 }
 async function approveUser(id, ok) { await setApproval(id, ok); }
 
