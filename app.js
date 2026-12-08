@@ -1,5 +1,5 @@
 // ============================================================
-//  ENGLIPRIME — Global Mastery | app.js | app.js
+//  ENGLISH PRIME — Global Mastery | app.js | app.js
 //  وضعان: Supabase (مزامنة حقيقية بين 10 تلفونات) أو وضع التجربة
 //  المحلي (نفس التلفون فقط) حتى تُلصق المفاتيح في config.js
 // ============================================================
@@ -616,16 +616,16 @@ function renderCertificate(levelId) {
   const c = getCerts().find((x) => x.levelId === levelId); if (!c) return toast("لا توجد شهادة لهذا المستوى بعد");
   view.innerHTML = `<div class="card center"><button class="btn ghost small" onclick="goProfile()">← رجوع للملف</button>
   <div class="cert"><div class="cert-inner"><div class="big">🎓</div><h2>شهادة إكمال مستوى</h2>
-  <p class="muted">تشهد «ENGLIPRIME» بأن</p><h2 style="color:var(--accent)">${esc(me.username)}</h2>
+  <p class="muted">تشهد «ENGLISH PRIME» بأن</p><h2 style="color:var(--accent)">${esc(me.username)}</h2>
   <p>أكمل مستوى <b>${esc(c.levelName)}</b> (${esc(c.levelCode)}) بنجاح — 4 دروس كاملة</p>
-  <p class="muted">📅 التاريخ: ${esc(c.date)} • ENGLIPRIME — Global Mastery</p></div></div>
+  <p class="muted">📅 التاريخ: ${esc(c.date)} • ENGLISH PRIME — Global Mastery</p></div></div>
   <button class="btn blue" onclick="shareCertificate('${esc(c.levelId)}')">📣 مشاركة الشهادة</button>
   <button class="btn ghost" onclick="goProfile()">رجوع للملف</button></div>`;
 }
 function shareCertificate(levelId) {
   const c = getCerts().find((x) => x.levelId === levelId); if (!c) return;
-  const text = `🎓 شهادة إكمال مستوى — أكملت مستوى «${c.levelName}» (${c.levelCode}) في تطبيق «ENGLIPRIME» بتاريخ ${c.date}! تعلّم معنا: ${APP_LINK}`;
-  if (navigator.share) { navigator.share({ title: "شهادتي — ENGLIPRIME", text }).catch(() => {}); return; }
+  const text = `🎓 شهادة إكمال مستوى — أكملت مستوى «${c.levelName}» (${c.levelCode}) في تطبيق «ENGLISH PRIME» بتاريخ ${c.date}! تعلّم معنا: ${APP_LINK}`;
+  if (navigator.share) { navigator.share({ title: "شهادتي — ENGLISH PRIME", text }).catch(() => {}); return; }
   if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(() => toast("📋 تم نسخ نص الشهادة — الصقه في واتساب"), () => toast(text));
   else window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
 }
@@ -641,15 +641,15 @@ function dailyGoalHTML() {
 
 /* ---------- مشاركة التطبيق + التواصل مع الأدمن ---------- */
 function shareApp() {
-  const text = `تعلّم الإنجليزية معي في «ENGLIPRIME» — دروس قصيرة وألعاب وتحدي يومي ونقاط، حتى 10 أصدقاء: ${APP_LINK}`;
-  if (navigator.share) { navigator.share({ title: "ENGLIPRIME", text, url: APP_LINK }).catch(() => {}); return; }
+  const text = `تعلّم الإنجليزية معي في «ENGLISH PRIME» — دروس قصيرة وألعاب وتحدي يومي ونقاط، حتى 10 أصدقاء: ${APP_LINK}`;
+  if (navigator.share) { navigator.share({ title: "ENGLISH PRIME", text, url: APP_LINK }).catch(() => {}); return; }
   if (navigator.clipboard?.writeText) navigator.clipboard.writeText(APP_LINK).catch(() => {});
   window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
   toast("📋 تم نسخ رابط التطبيق — وفتحت واتساب للمشاركة");
 }
 function contactAdmin() {
   const input = document.getElementById("adminMsg");
-  const msg = (input?.value || "").trim() || `مرحباً أواب، أنا ${me.username} من تطبيق «ENGLIPRIME». عندي سؤال/اقتراح:`;
+  const msg = (input?.value || "").trim() || `مرحباً أواب، أنا ${me.username} من تطبيق «ENGLISH PRIME». عندي سؤال/اقتراح:`;
   const done = () => toast("📋 تم نسخ رسالتك — الأدمن سيضيف رقم واتساب قريباً؛ الصق الرسالة له في واتساب مباشرة");
   if (navigator.clipboard?.writeText) navigator.clipboard.writeText(msg).then(done, () => toast("رسالتك: " + msg));
   else toast("رسالتك: " + msg);
@@ -1191,7 +1191,7 @@ async function saveProfileName() {
   me.username = v; await persistMe(); toast("✅ تم تغيير اسمك إلى " + v); renderHeader(); renderProfile();
 }
 function shareMyId() {
-  const text = `تعلّم معي الإنجليزية في «ENGLIPRIME»! معرّف الصداقة الخاص بي: ${me.id} (الكود القصير: ${friendCode(me.id)}) — أضفني من الإعدادات ← أصدقائي.`;
+  const text = `تعلّم معي الإنجليزية في «ENGLISH PRIME»! معرّف الصداقة الخاص بي: ${me.id} (الكود القصير: ${friendCode(me.id)}) — أضفني من الإعدادات ← أصدقائي.`;
   if (navigator.clipboard?.writeText) navigator.clipboard.writeText(me.id).catch(() => {});
   window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
   toast("📋 تم نسخ معرّفك — وفتحت واتساب للمشاركة");

@@ -1,7 +1,7 @@
 "use strict";
 /* ============================================================
    app2.js — Feature agent B1: suggestions 56–79 (round 2)
-   «ENGLIPRIME» — views r2-* + drawer sections.
+   «ENGLISH PRIME» — views r2-* + drawer sections.
    Rules: honest self-assessment only (no fake AI score),
    two colours (navy + amber), guarded data arrays,
    all Supabase calls try/catch with localStorage fallback.

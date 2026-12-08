@@ -1,6 +1,6 @@
 "use strict";
 /* =====================================================================
-   app3b.js — «ENGLIPRIME» — الجولة الثالثة (ج): الاقتراحات 127–156
+   app3b.js — «ENGLISH PRIME» — الجولة الثالثة (ج): الاقتراحات 127–156
    Feature agent C2. المالك الوحيد لهذا الملف. لا يعدّل أي ملف آخر.
    المسارات: window.EA_ROUTES (معرّفات r3-*) + أقسام الدرج EA_DRAWER_FNS.
    كل مصفوفات المحتوى محمية بـ typeof (يملؤها وكيل المحتوى في content.js)؛
@@ -1614,7 +1614,7 @@ async function renderR3bPrintReport() {
     <p class="muted">تقرير نظيف للطباعة — اضغط زر الطباعة واختر «حفظ PDF» من نافذة الطباعة إن أردت نسخة إلكترونية.</p>
     <button class="btn navy" onclick="window.print()">🖨️ طباعة / حفظ PDF</button></div>
     <div class="card print-area">
-      <h2 style="text-align:center">تقرير تقدم — ENGLIPRIME</h2>
+      <h2 style="text-align:center">تقرير تقدم — ENGLISH PRIME</h2>
       <p style="text-align:center" class="muted">${esc(name)} • ${esc(dateStr)}</p>
       <div class="grid3">
         <div class="stat-box"><div class="timer-big">${myXp}</div><span class="muted">نقاط XP</span></div>

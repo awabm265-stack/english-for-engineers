@@ -1,6 +1,6 @@
 "use strict";
 /* ============================================================
-   app2b.js — «ENGLIPRIME» | الجولة الثانية (B2)
+   app2b.js — «ENGLISH PRIME» | الجولة الثانية (B2)
    الاقتراحات 80–106 من SUGGESTIONS-ROUND2.md
    - طرق العرض: window.EA_ROUTES (معرّفات r2-*)
    - القائمة الجانبية: window.EA_DRAWER_FNS

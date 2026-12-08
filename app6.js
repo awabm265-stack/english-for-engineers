@@ -752,7 +752,7 @@ function r6PronPickBest(name) {
 function r6RenderAbout() {
   view.innerHTML = `<div class="card"><button class="btn ghost small" onclick="setNav('home')">← رجوع</button>
   <h2>ℹ️ عن التطبيق</h2>
-  <p><b>ENGLIPRIME — English for Engineers</b></p>
+  <p><b>ENGLISH PRIME — English for Engineers</b></p>
   <p class="muted">تطبيق تعلم إنجليزية مجاني لمجموعة صغيرة (حتى 10 أعضاء) — دروس متدرجة، تحديات يومية، ومسارات حاسوب وهندسة برمجيات.</p>
   <p class="muted">الإصدار: <b>${R6_VERSION}</b></p>
   <h3>🔒 سياسة الخصوصية</h3>
@@ -774,7 +774,7 @@ function r6RenderPortfolio() {
   <h2>📁 ملف إنجازي</h2><p class="muted">شهاداتك وإحصائياتك في ملف واحد — اطبعه أو احفظه PDF من نافذة الطباعة.</p>
   <button class="btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
   <div class="card"><h2>${esc((me && me.username) || "عضو")}</h2>
-  <p class="muted">ENGLIPRIME • الإصدار ${R6_VERSION} • ${esc(todayStr())}</p>
+  <p class="muted">ENGLISH PRIME • الإصدار ${R6_VERSION} • ${esc(todayStr())}</p>
   <p>المستوى: <b>${esc(levelName)}</b> • النقاط: <b>${(me && me.xp) || 0}</b> • السلسلة: <b>${streak} أيام</b></p>
   <p>الدروس المكتملة: <b>${doneLessons().length} / ${totalLessons()}</b> • الأيام النشطة: <b>${activeDays}</b></p></div>
   <h3>🏅 الشارات (${badges.length})</h3><p>${badges.length ? badges.map((b) => esc(b)).join(" • ") : "لا شارات بعد."}</p>

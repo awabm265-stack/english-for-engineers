@@ -559,7 +559,7 @@ function r4RenderShareCard() {
   <h2>🪪 شارك تقدمي</h2>
   <div class="share-card"><div style="font-size:44px">🎓</div><h2>${esc(me.username)}</h2><p>مستواي: <b>${esc(levelOf(me.level).nameAr)}</b> • ${esc(lvl.icon || "")} ${esc(lvl.name || "")}</p>
   <div class="sc-stats"><div class="sc-stat"><b>${me.xp || 0}</b><span>نقطة XP</span></div><div class="sc-stat"><b>${me.streak || 0} 🔥</b><span>سلسلة أيام</span></div><div class="sc-stat"><b>${lessons}</b><span>دروس</span></div><div class="sc-stat"><b>${(me.badges || []).length}</b><span>أوسمة</span></div></div>
-  <p style="margin-top:10px;font-size:13px;opacity:.85">ENGLIPRIME — تعلّم • نافس • تقدّم</p></div>
+  <p style="margin-top:10px;font-size:13px;opacity:.85">ENGLISH PRIME — تعلّم • نافس • تقدّم</p></div>
   <canvas id="pcCanvas" width="900" height="560" style="display:none"></canvas>
   <button class="btn" onclick="r4DownloadProgressCard()">⬇️ تنزيل بطاقتي كصورة</button>
   <button class="btn navy" onclick="r4ShareProgressCard()">📣 مشاركة البطاقة</button></div>`;
@@ -605,7 +605,7 @@ async function r4ShareProgressCard() {
     const blob = await new Promise((res) => c.toBlob(res, "image/png"));
     const file = new File([blob], "my-progress.png", { type: "image/png" });
     if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({ title: "تقدمي في ENGLIPRIME", text: "هذا تقدمي في تعلم الإنجليزية! 🎓", files: [file] });
+      await navigator.share({ title: "تقدمي في ENGLISH PRIME", text: "هذا تقدمي في تعلم الإنجليزية! 🎓", files: [file] });
       return;
     }
     r4DownloadProgressCard();
