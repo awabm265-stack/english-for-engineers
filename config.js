@@ -18,7 +18,7 @@ const APP_CONFIG = {
   APP_NAME_EN: "ENGLISH PRIME", // الاسم الإنجليزي النهائي
   APP_NAME_AR: "ENGLISH PRIME",      // الاسم العربي النهائي (اسم العلامة نفسه)
   APP_TAGLINE: "GLOBAL MASTERY",  // الشعار الكتابي تحت الاسم
-  // الشعار: ملفا icon-192.png و icon-512.png (شعار ENGLISH PRIME) — يُستخدمان في الواجهة والشاشة الافتتاحية وأيقونة التثبيت
+  // الشعار: logo-inner.png (الإطار + EP + التاج، بخلفية شفافة خارج الإطار) للواجهة والشاشة الافتتاحية؛ و icon-192.png و icon-512.png (المربع الكامل) لأيقونة التثبيت
   APP_NAME: "ENGLISH PRIME — Global Mastery",
   MAX_USERS: 10,          // الحد الأقصى: 10 أشخاص معتمدين
   DAILY_XP_BONUS: 50,     // نقاط تحدي اليوم
