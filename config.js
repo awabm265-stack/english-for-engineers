@@ -15,11 +15,11 @@ const APP_CONFIG = {
   VAPID_PUBLIC_KEY: "BAY_wNdI3val_eZ9ASewD6XwA5C2D0JtfhKlBNqsppW3kJc7_PonBSxbXdvzVua_1u2lU9fHyczKGAV6UZraTeY",
 
   // ===== الاسم والشعار — غيّرهم من هنا فقط، ويتغيرون في كل الواجهة =====
-  APP_NAME_EN: "English for Engineers", // الاسم الإنجليزي النهائي
-  APP_NAME_AR: "إنجليزي المهندسين",      // الاسم العربي النهائي
-  APP_TAGLINE: "تعلّم • نافس • تقدّم",  // الشعار الكتابي تحت الاسم
-  // الشعار SVG مدمج في index.html (خوذة مهندس + حرف E + كتاب) — لا يحتاج ملف خارجي
-  APP_NAME: "English for Engineers — إنجليزي المهندسين",
+  APP_NAME_EN: "ENGLIPRIME", // الاسم الإنجليزي النهائي
+  APP_NAME_AR: "ENGLIPRIME",      // الاسم العربي النهائي (اسم العلامة نفسه)
+  APP_TAGLINE: "GLOBAL MASTERY",  // الشعار الكتابي تحت الاسم
+  // الشعار: ملفا icon-192.png و icon-512.png (شعار ENGLIPRIME) — يُستخدمان في الواجهة والشاشة الافتتاحية وأيقونة التثبيت
+  APP_NAME: "ENGLIPRIME — Global Mastery",
   MAX_USERS: 10,          // الحد الأقصى: 10 أشخاص معتمدين
   DAILY_XP_BONUS: 50,     // نقاط تحدي اليوم
   LESSON_XP: 100,         // نقاط إكمال درس (تُحسب من الإجابات الصحيحة أيضاً)

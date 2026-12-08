@@ -23,7 +23,7 @@ const R7_I18N = {
   "مستواي": "My level", "نقاطي": "My points", "سلسلتي": "My streak",
   "ابدأ الدرس": "Start lesson", "أكمل الدرس": "Complete lesson",
   "رجوع": "Back", "حفظ": "Save", "إلغاء": "Cancel", "إغلاق": "Close",
-  "إنجليزي المهندسين": "English for Engineers",
+  "ENGLIPRIME": "ENGLIPRIME",
   "تعلم الإنجليزية خطوة خطوة": "Learn English step by step",
   "أكمل من وين وقفت": "Continue where you left off",
   "مراجعة اليوم": "Today's review", "ابدأ المراجعة": "Start review",

@@ -1,8 +1,8 @@
 // English for Engineers — Service Worker: يخزّن ملفات التطبيق والدروس
 // على الهاتف من أول زيارة، فتفتح الدروس حتى بدون نت. نسخة مُرقّمة:
 // عند تحديث التطبيق غيّر رقم النسخة هنا فيحذف القديم ويخزّن الجديد.
-const CACHE_NAME = "ea-v13";
-const FILES = ["./", "index.html", "styles.css", "app.js", "app2.js", "app2b.js", "app3.js", "app3b.js", "app4.js", "app5.js", "app6.js", "app7.js", "app8.js", "content.js", "config.js", "icon.svg", "icon-192.png", "icon-512.png", "manifest.json"];
+const CACHE_NAME = "ea-v14";
+const FILES = ["./", "index.html", "styles.css", "app.js", "app2.js", "app2b.js", "app3.js", "app3b.js", "app4.js", "app5.js", "app6.js", "app7.js", "app8.js", "content.js", "config.js", "icon-192.png", "icon-512.png", "manifest.json"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((c) => Promise.all(FILES.map((f) => c.add(f).catch(() => {})))).catch(() => {}));
   self.skipWaiting();
@@ -33,7 +33,7 @@ self.addEventListener("fetch", (e) => {
 self.addEventListener("push", (e) => {
   let data = {};
   try { data = e.data ? e.data.json() : {}; } catch {}
-  const title = data.title || "إنجليزي المهندسين";
+  const title = data.title || "ENGLIPRIME";
   const body = data.body || "وصل طلب انضمام جديد — افتح لوحة الأدمن للموافقة عليه.";
   const url = data.url || "./?admin=1";
   e.waitUntil(self.registration.showNotification(title, {
