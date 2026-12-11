@@ -1437,10 +1437,25 @@ async function loadGuestVisits() {
   } catch (e) { return { rows: [], error: e }; }
 }
 function eaDeviceLabel(ua) {
-  const s = String(ua || "");
-  const os = /Android/i.test(s) ? "أندرويد" : /iPhone/i.test(s) ? "آيفون" : /iPad/i.test(s) ? "آيباد" : /Windows/i.test(s) ? "ويندوز" : /Macintosh|Mac OS/i.test(s) ? "ماك" : /Linux/i.test(s) ? "لينكس" : "جهاز غير معروف";
-  const br = /Edg\//i.test(s) ? "Edge" : /Chrome\//i.test(s) ? "كروم" : /Firefox\//i.test(s) ? "فايرفوكس" : /Safari\//i.test(s) ? "سفاري" : "";
-  return br ? os + " • " + br : os;
+  const parts = String(ua || "").split("||");
+  const u = parts[0] || "";
+  const geo = (parts[1] || "").split("|");
+  const os = /Android/i.test(u) ? "أندرويد" : /iPhone/i.test(u) ? "آيفون" : /iPad/i.test(u) ? "آيباد" : /Windows/i.test(u) ? "ويندوز" : /Macintosh|Mac OS/i.test(u) ? "ماك" : /Linux/i.test(u) ? "لينكس" : "جهاز غير معروف";
+  const br = /Edg\//i.test(u) ? "Edge" : /Chrome\//i.test(u) ? "كروم" : /Firefox\//i.test(u) ? "فايرفوكس" : /Safari\//i.test(u) ? "سفاري" : "";
+  /* موديل الهاتف إن أظهره المتصفح (غالباً مخفي في كروم الحديث) */
+  let model = "";
+  const m = u.match(/Android [^;]+;\s*([^;)]+)/i);
+  if (m) {
+    model = m[1].replace(/\s*Build\/.*$/i, "").trim();
+    if (!model || model === "K" || model.length > 40) model = "";
+  }
+  const arCountry = { Egypt: "مصر", Sudan: "السودان", "Saudi Arabia": "السعودية", "United Arab Emirates": "الإمارات", Qatar: "قطر", Libya: "ليبيا", Kuwait: "الكويت", Oman: "عُمان", Bahrain: "البحرين", Jordan: "الأردن", Iraq: "العراق", Yemen: "اليمن", Ethiopia: "إثيوبيا", Chad: "تشاد", "South Sudan": "جنوب السودان" };
+  const arCity = { Cairo: "القاهرة", Giza: "الجيزة", Alexandria: "الإسكندرية", Khartoum: "الخرطوم", Omdurman: "أم درمان", "Port Sudan": "بورتسودان", Riyadh: "الرياض", Jeddah: "جدة", Dubai: "دبي", Doha: "الدوحة", Tripoli: "طرابلس" };
+  const bits = [];
+  if (model) bits.push("📱 " + model);
+  bits.push(br ? os + " • " + br : os);
+  if (geo[0]) bits.push("🌍 " + (arCountry[geo[0]] || geo[0]) + (geo[1] ? " – " + (arCity[geo[1]] || geo[1]) : ""));
+  return bits.join(" • ");
 }
 async function setApproval(userId, approve) {
   if (DEMO) {

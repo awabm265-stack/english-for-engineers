@@ -639,11 +639,24 @@ function r4GuestPing() {
   } catch (e) {}
   try {
     if (typeof sb === "undefined" || !sb || (typeof DEMO !== "undefined" && DEMO)) return;
-    sb.from("guest_visits").insert({
+    const row = {
       guest_id: r4GuestDeviceId(),
       device: String(navigator.userAgent || "").slice(0, 200),
       lang: String(navigator.language || "")
-    }).then(() => {}, () => {});
+    };
+    const send = (geo) => {
+      if (geo) row.device = (row.device + "||" + geo).slice(0, 300);
+      try { sb.from("guest_visits").insert(row).then(() => {}, () => {}); } catch (e) {}
+    };
+    /* البلد والمدينة التقريبية من عنوان الإنترنت — بدون إذن موقع (ea-v19) */
+    try {
+      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 3500) : null;
+      fetch("https://ipapi.co/json/", ctrl ? { signal: ctrl.signal } : {})
+        .then((r) => r.json())
+        .then((d) => { if (timer) clearTimeout(timer); send(d && d.country_name ? d.country_name + "|" + (d.city || "") : ""); })
+        .catch(() => { if (timer) clearTimeout(timer); send(""); });
+    } catch (e) { send(""); }
   } catch (e) { /* تجاهل */ }
 }
 function r4GuestLogin() {
