@@ -648,15 +648,21 @@ function r4GuestPing() {
       if (geo) row.device = (row.device + "||" + geo).slice(0, 300);
       try { sb.from("guest_visits").insert(row).then(() => {}, () => {}); } catch (e) {}
     };
-    /* البلد والمدينة التقريبية من عنوان الإنترنت — بدون إذن موقع (ea-v19) */
-    try {
-      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-      const timer = ctrl ? setTimeout(() => ctrl.abort(), 3500) : null;
-      fetch("https://ipapi.co/json/", ctrl ? { signal: ctrl.signal } : {})
-        .then((r) => r.json())
-        .then((d) => { if (timer) clearTimeout(timer); send(d && d.country_name ? d.country_name + "|" + (d.city || "") : ""); })
-        .catch(() => { if (timer) clearTimeout(timer); send(""); });
-    } catch (e) { send(""); }
+    /* البلد والمدينة التقريبية من عنوان الإنترنت — بدون إذن موقع (ea-v19/v20) */
+    const geoFetch = (url, pick) => new Promise((resolve) => {
+      try {
+        const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), 3500) : null;
+        fetch(url, ctrl ? { signal: ctrl.signal } : {})
+          .then((r) => r.json())
+          .then((d) => { if (timer) clearTimeout(timer); resolve(pick(d) || ""); })
+          .catch(() => { if (timer) clearTimeout(timer); resolve(""); });
+      } catch (e) { resolve(""); }
+    });
+    geoFetch("https://ipwho.is/", (d) => (d && d.success && d.country ? d.country + "|" + (d.city || "") : ""))
+      .then((geo) => geo || geoFetch("https://ipapi.co/json/", (d) => (d && d.country_name ? d.country_name + "|" + (d.city || "") : "")))
+      .then((geo) => send(geo || ""))
+      .catch(() => send(""));
   } catch (e) { /* تجاهل */ }
 }
 function r4GuestLogin() {
