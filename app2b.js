@@ -1291,10 +1291,18 @@ function r2bDictSentences() {
     "My friend writes code in Python.",
     "The internet connects people all over the world.",
     "I drink coffee in the morning.",
-    "We test the program before we publish it."
+    "We test the program before we publish it.",
+    "Knowledge is power, but practice makes it real.",
+    "Please write your name and address here.",
+    "The schedule changed because of the weather.",
+    "I received your message yesterday evening.",
+    "Learning a language needs patience and daily practice.",
+    "The library opens at nine in the morning.",
+    "She answered the question correctly.",
+    "Our team will finish the project next week."
   ];
   const fromStories = (typeof STORIES !== "undefined" && Array.isArray(STORIES)) ? STORIES.flatMap((s) => s.lines || []).filter(Boolean) : [];
-  return base.concat(fromStories).slice(0, 20);
+  return base.concat(fromStories).slice(0, 40);
 }
 function renderR2bDictation() {
   view.innerHTML = `<div class="card">${r2bBack()}
@@ -1334,8 +1342,12 @@ async function r2bDictCheck() {
   }).join(" ");
   const pct = Math.round((correct / orig.length) * 100);
   if (pct >= 80) await awardXp(15, "dictation");
+  /* مقارنة حرف حرف للكلمات الخاطئة — يوريك الحرف اللي جلى منك */
+  const wrongHtml = orig.map((w, i) => got[i] === w ? "" :
+    `<p class="muted" style="margin:4px 0"><span dir="ltr">${r2bLetterDiff(w, got[i] || "")}</span> ← كتبت: <span dir="ltr">${esc(got[i] || "—")}</span></p>`).join("");
   const out = $("#r2bDictOut");
   if (out) out.innerHTML = `<div class="accent-box"><b>نتيجتك: ${correct}/${orig.length} كلمة صحيحة (${pct}%)</b><p>${html}</p>
+  ${wrongHtml ? `<p><b>الكلمات التي تحتاج تصحيحاً (حرف حرف):</b></p>${wrongHtml}` : ""}
   <p class="muted">الجملة الأصلية: <span dir="ltr">${esc(s.sentence)}</span><br>ما كتبته: <span dir="ltr">${esc(typed)}</span></p>
   ${pct >= 80 ? "<p>🎉 ممتاز! +15 نقطة.</p>" : "<p>💡 أعد الاستماع ببطء (🐢) ولاحظ الكلمات التي فاتتك.</p>"}</div>
   <button class="btn" onclick="r2bDictStart()">جملة جديدة 🎧</button>`;
@@ -1432,6 +1444,7 @@ window.EA_DRAWER_FNS.push(function () {
       { ico: "🎓", nav: "r2-mock", name: "امتحان تجريبي", desc: "نمط IELTS/TOEFL" },
       { ico: "📊", nav: "r2-skills", name: "تقرير مهاراتي", desc: "قوتك في كل مهارة" },
       { ico: "✍️", nav: "r2-dictation", name: "الإملاء الصوتي", desc: "اسمع واكتب وقارن" },
+      { ico: "⌨️", nav: "r2-spelling", name: "مدرب التهجئة", desc: "الحروف الصامتة والمزدوجة" },
       { ico: "🔤", nav: "r2-literal", name: "الترجمة الحرفية", desc: "كلمة بكلمة" }
     ]}
   ];
@@ -1463,3 +1476,161 @@ window.EA_HOME_HTML.push(function () {
     return h;
   } catch (e) { return ""; }
 });
+
+/* ============================================================
+   107 — مدرب التهجئة (spelling): اسمع الكلمة واكتبها حرفاً حرفاً
+   التركيز على الحروف الصامتة والمزدوجة — الحرف اللي «يجلى» بالغلط
+   (طلب أواب 11 ديسمبر 2026)
+   ============================================================ */
+const R2B_TRICKY = [
+  { en: "know", ar: "يعرف", silent: [0], note: "حرف k صامت — لا يُنطق" },
+  { en: "write", ar: "يكتب", silent: [0, 4], note: "حرفا w و e الأخير صامتان" },
+  { en: "wrong", ar: "خطأ", silent: [0], note: "حرف w صامت" },
+  { en: "island", ar: "جزيرة", silent: [1], note: "حرف s صامت" },
+  { en: "doubt", ar: "شك", silent: [3], note: "حرف b صامت" },
+  { en: "psychology", ar: "علم النفس", silent: [0], note: "حرف p صامت" },
+  { en: "science", ar: "عِلم", silent: [1], note: "حرف c الأول صامت" },
+  { en: "listen", ar: "يستمع", silent: [3], note: "حرف t صامت" },
+  { en: "castle", ar: "قلعة", silent: [3], note: "حرف t صامت" },
+  { en: "receipt", ar: "إيصال", silent: [5], note: "حرف p صامت" },
+  { en: "debt", ar: "دَين", silent: [2], note: "حرف b صامت" },
+  { en: "hour", ar: "ساعة", silent: [0], note: "حرف h صامت" },
+  { en: "honest", ar: "صادق", silent: [0], note: "حرف h صامت" },
+  { en: "knight", ar: "فارس", silent: [0, 3, 4], note: "k و gh صامتة" },
+  { en: "thumb", ar: "إبهام", silent: [4], note: "حرف b الأخير صامت" },
+  { en: "climb", ar: "يتسلق", silent: [4], note: "حرف b الأخير صامت" },
+  { en: "comb", ar: "مشط", silent: [3], note: "حرف b الأخير صامت" },
+  { en: "lamb", ar: "خروف صغير", silent: [3], note: "حرف b الأخير صامت" },
+  { en: "autumn", ar: "خريف", silent: [5], note: "حرف n الأخير صامت" },
+  { en: "column", ar: "عمود", silent: [5], note: "حرف n الأخير صامت" },
+  { en: "Wednesday", ar: "الأربعاء", silent: [2], note: "حرف d الأول صامت" },
+  { en: "answer", ar: "إجابة", silent: [3], note: "حرف w صامت" },
+  { en: "sword", ar: "سيف", silent: [1], note: "حرف w صامت" },
+  { en: "gnome", ar: "قزم", silent: [0], note: "حرف g صامت" },
+  { en: "pneumonia", ar: "التهاب رئوي", silent: [0], note: "حرف p صامت" },
+  { en: "rhythm", ar: "إيقاع", silent: [], note: "بلا حرف متحرك مكتوب — y يقوم مقامه" },
+  { en: "necessary", ar: "ضروري", silent: [], note: "c واحدة ثم ss مزدوجة" },
+  { en: "receive", ar: "يستلم", silent: [], note: "ei بعد c — عكس القاعدة المعتادة" },
+  { en: "separate", ar: "منفصل", silent: [], note: "في الوسط a لا e: sep-a-rate" },
+  { en: "definitely", ar: "بالتأكيد", silent: [], note: "فيها finite — لا حرف a فيها" },
+  { en: "occurred", ar: "حدث", silent: [], note: "cc و rr مزدوجتان" },
+  { en: "beginning", ar: "بداية", silent: [], note: "n مزدوجة قبل ing" },
+  { en: "friend", ar: "صديق", silent: [], note: "ie لا ei: fri-end" },
+  { en: "business", ar: "عمل / تجارة", silent: [3], note: "حرف i لا يُنطق تقريباً: biz-ness" },
+  { en: "calendar", ar: "تقويم", silent: [], note: "ينتهي بـ ar لا er" },
+  { en: "embarrass", ar: "يُحرج", silent: [], note: "rr و ss مزدوجتان" },
+  { en: "environment", ar: "بيئة", silent: [6], note: "حرف n في الوسط خفيف: environ-ment" },
+  { en: "government", ar: "حكومة", silent: [5], note: "حرف n خفيف: govern-ment" },
+  { en: "library", ar: "مكتبة", silent: [], note: "ثلاثة مقاطع: li-bra-ry" },
+  { en: "beautiful", ar: "جميل", silent: [], note: "eau في البداية: beau-ti-ful" },
+  { en: "people", ar: "ناس", silent: [2], note: "حرف o لا يُنطق: pee-ple" },
+  { en: "through", ar: "عبر / خلال", silent: [5, 6], note: "gh صامتة" },
+  { en: "thought", ar: "فكرة / فكّر", silent: [4, 5], note: "gh صامتة" },
+  { en: "enough", ar: "كافٍ", silent: [], note: "gh تُنطق f" },
+  { en: "language", ar: "لغة", silent: [], note: "gua في الوسط: lan-guage" },
+  { en: "schedule", ar: "جدول", silent: [], note: "sch في البداية" },
+  { en: "question", ar: "سؤال", silent: [], note: "tion في النهاية" },
+  { en: "February", ar: "فبراير", silent: [3], note: "حرف r الأول خفيف جداً" },
+];
+/* مقارنة حرف حرف بمحاذاة LCS: الصح أخضر والغلط أحمر، والصامت منقّط تحته
+   (حرف ناقص أو زائد لا يُفسد بقية الحروف) */
+function r2bLetterDiff(word, typed, silent) {
+  const w = String(word || ""), wl = w.toLowerCase(), t = String(typed || "").toLowerCase().trim();
+  const n = wl.length, m = t.length;
+  const dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+    dp[i][j] = wl[i] === t[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  const matched = new Array(n).fill(false);
+  let i = 0, j = 0;
+  while (i < n && j < m) {
+    if (wl[i] === t[j]) { matched[i] = true; i++; j++; }
+    else if (dp[i + 1][j] >= dp[i][j + 1]) i++;
+    else j++;
+  }
+  return w.split("").map((ch, k) => {
+    const ok = matched[k];
+    const sil = (silent || []).includes(k);
+    return `<span style="display:inline-block;min-width:1.35em;text-align:center;margin:1px;padding:2px 0;border-radius:6px;font-weight:700;${ok ? "background:#dcfce7;color:#15803d" : "background:#fee2e2;color:#b91c1c"}${sil ? ";text-decoration:underline dotted 2px #f59e0b" : ""}">${esc(ch)}</span>`;
+  }).join("");
+}
+let r2bSpell = null;
+function r2bSpellPool(mode) {
+  if (mode === "lessons") {
+    const words = [], seen = new Set();
+    (typeof ALL_LESSONS !== "undefined" ? ALL_LESSONS : []).forEach((l) => (l.vocab || []).forEach((v) => {
+      const en = String(v.en || "").trim();
+      if (/^[A-Za-z][A-Za-z'-]*$/.test(en) && !seen.has(en.toLowerCase())) {
+        seen.add(en.toLowerCase());
+        words.push({ en, ar: v.ar, silent: [], note: "" });
+      }
+    }));
+    return words;
+  }
+  return R2B_TRICKY.slice();
+}
+function renderR2bSpelling() {
+  view.innerHTML = `<div class="card">${r2bBack()}
+  <h2>⌨️ مدرب التهجئة</h2>
+  <p class="muted">اسمع الكلمة واكتب تهجئتها حرفاً حرفاً — المشكلة غالباً حرف صامت لا يُنطق أو حرف مزدوج يفلت منك وانت عارف الكلمة في راسك. جلسة 10 كلمات، عندك محاولتين لكل كلمة، و80%+ يعطي +15 نقطة.</p>
+  <button class="btn" onclick="r2bSpellStart('tricky')">🔥 كلمات خادعة (حروف صامتة)</button>
+  <button class="btn ghost" onclick="r2bSpellStart('lessons')">📚 كلمات دروسي</button>
+  <div id="r2bSpellBox"></div></div>`;
+}
+function r2bSpellStart(mode) {
+  const pool = r2bSpellPool(mode).sort(() => Math.random() - 0.5);
+  r2bSpell = { mode, list: pool.slice(0, 10), i: 0, correct: 0, tried: false };
+  r2bSpellShow();
+}
+function r2bSpellShow() {
+  const s = r2bSpell; if (!s) return;
+  const box = $("#r2bSpellBox"); if (!box) return;
+  const w = s.list[s.i];
+  s.tried = false;
+  box.innerHTML = `<div class="word-card">
+  <p class="muted">كلمة ${s.i + 1} من ${s.list.length} — المعنى: <b>${esc(w.ar)}</b></p>
+  <button class="btn" onclick="speak('${esc(w.en.replace(/'/g, ""))}');r2bStatInc('listen',1)">🔊 اسمع الكلمة</button>
+  <button class="btn ghost" onclick="speakSlow('${esc(w.en.replace(/'/g, ""))}')">🐢 ببطء</button>
+  <label>اكتب تهجئة الكلمة</label>
+  <input id="r2bSpellInput" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the spelling…" onkeydown="if(event.key==='Enter')r2bSpellCheck()">
+  <button class="btn green" onclick="r2bSpellCheck()">تحقق ⌨️</button>
+  <div id="r2bSpellOut"></div></div>`;
+  speak(w.en);
+  const inp = $("#r2bSpellInput"); if (inp) inp.focus();
+}
+function r2bSpellNextBtn() {
+  const last = r2bSpell.i >= r2bSpell.list.length - 1;
+  return `<button class="btn" onclick="r2bSpellNext()">${last ? "النتيجة 🏁" : "الكلمة التالية ←"}</button>`;
+}
+function r2bSpellCheck() {
+  const s = r2bSpell; if (!s) return;
+  const w = s.list[s.i];
+  const inp = $("#r2bSpellInput");
+  const typed = (inp?.value || "").trim();
+  if (!typed) return toast("⌨️ اكتب الكلمة أولاً");
+  const out = $("#r2bSpellOut"); if (!out) return;
+  const silNote = (w.silent || []).length ? " — والحرف المنقّط تحته صامت لا يُنطق" : "";
+  const lenNote = typed.length > w.en.length ? " عندك حرف زيادة." : typed.length < w.en.length ? " ناقصك حرف." : "";
+  if (typed.toLowerCase() === w.en.toLowerCase()) {
+    if (!s.tried) s.correct++;
+    out.innerHTML = `<div class="accent-box"><b>✅ صح! <span dir="ltr">${esc(w.en)}</span></b>${w.note ? `<p class="muted">💡 ${esc(w.note)}</p>` : ""}</div>` + r2bSpellNextBtn();
+  } else if (!s.tried) {
+    s.tried = true;
+    out.innerHTML = `<div class="accent-box"><b>قريب! شوف الحروف:</b><p dir="ltr">${r2bLetterDiff(w.en, typed, w.silent)}</p>
+    <p class="muted">الأخضر صح والأحمر يحتاج تصحيح${silNote}.${lenNote} جرّب مرة تانية.</p></div>`;
+    if (inp) { inp.focus(); inp.select(); }
+  } else {
+    out.innerHTML = `<div class="accent-box"><b>التهجئة الصحيحة:</b><p dir="ltr">${r2bLetterDiff(w.en, typed, w.silent)}</p>
+    <p class="muted">كتبت: <span dir="ltr">${esc(typed)}</span>${lenNote}${w.note ? `<br>💡 ${esc(w.note)}` : ""}</p></div>` + r2bSpellNextBtn();
+  }
+}
+async function r2bSpellNext() {
+  const s = r2bSpell; if (!s) return;
+  if (s.i < s.list.length - 1) { s.i++; r2bSpellShow(); return; }
+  const pct = Math.round((s.correct / s.list.length) * 100);
+  if (pct >= 80) await awardXp(15, "spelling"); else if (pct >= 50) await awardXp(5, "spelling");
+  const box = $("#r2bSpellBox"); if (!box) return;
+  box.innerHTML = `<div class="accent-box"><b>🏁 نتيجتك: ${s.correct}/${s.list.length} (${pct}%)</b>
+  <p>${pct >= 80 ? "🎉 ممتاز! +15 نقطة — الحروف الصامتة ما بتفوتك." : pct >= 50 ? "👍 كويس! +5 نقاط — ركّز على الحروف الصامتة والمزدوجة." : "💡 لا بأس — أعد الجلسة وركّز على الحروف المنقّطة (الصامتة)."}</p></div>
+  <button class="btn" onclick="r2bSpellStart('${s.mode}')">جلسة جديدة ⌨️</button>`;
+}
+EA_ROUTES["r2-spelling"] = renderR2bSpelling;
