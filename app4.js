@@ -85,7 +85,7 @@ try {
     const _route = route;
     route = function () {
       try {
-        if (r4IsGuest() && (typeof me === "undefined" || !me)) { me = r4GuestUser(); }
+        if (r4IsGuest() && (typeof me === "undefined" || !me)) { me = r4GuestUser(); r4GuestPing(); }
         return _route();
       } catch (e) { r4SafeFallback("تعذّر عرض الصفحة — جرّب الرجوع للرئيسية."); }
     };
@@ -622,9 +622,34 @@ function r4GuestUser() {
   } catch (e) { id = "guest-" + Date.now(); }
   return { id: id, username: "ضيف", email: "", level: "beginner", status: "approved", is_admin: false, xp: 0, streak: 0, lessons_completed: [], badges: [], daily_done_count: 0, speed_wins: 0, guest: true, created_at: new Date().toISOString() };
 }
+/* تتبع الضيوف للأدمن (ea-v18): زيارة واحدة لكل جلسة تُسجَّل في guest_visits
+   (معرّف جهاز عشوائي ثابت + نوع الجهاز + الوقت — بلا أي بيانات شخصية).
+   فشل صامت إن لم يُشغَّل part17 بعد أو لا اتصال. */
+function r4GuestDeviceId() {
+  try {
+    let id = localStorage.getItem("ea_guest_device") || "";
+    if (!id) { id = "g-" + Math.random().toString(36).slice(2, 8); localStorage.setItem("ea_guest_device", id); }
+    return id;
+  } catch (e) { return "g-unknown"; }
+}
+function r4GuestPing() {
+  try {
+    if (sessionStorage.getItem("ea_guest_pinged") === "1") return;
+    sessionStorage.setItem("ea_guest_pinged", "1");
+  } catch (e) {}
+  try {
+    if (typeof sb === "undefined" || !sb || (typeof DEMO !== "undefined" && DEMO)) return;
+    sb.from("guest_visits").insert({
+      guest_id: r4GuestDeviceId(),
+      device: String(navigator.userAgent || "").slice(0, 200),
+      lang: String(navigator.language || "")
+    }).then(() => {}, () => {});
+  } catch (e) { /* تجاهل */ }
+}
 function r4GuestLogin() {
   try { sessionStorage.setItem("ea_guest", "1"); } catch (e) {}
   me = r4GuestUser();
+  r4GuestPing();
   toast("👋 أهلاً بك كضيف — جرّب الدروس، وأنشئ حساباً لحفظ تقدمك");
   setNav("home");
 }

@@ -1428,6 +1428,20 @@ async function loadPending() {
   if (DEMO) return demoUsers().filter((u) => u.status === "pending");
   try { const { data, error } = await sb.from("profiles").select("*").eq("status", "pending").order("created_at", { ascending: true }); if (error) eaSetProfilesError(error); return data || []; } catch (e) { eaSetProfilesError(e); return []; }
 }
+/* الضيوف (ea-v18): من دخل «كضيف بدون تسجيل» — يُقرأ من guest_visits (part17)، للأدمن فقط */
+async function loadGuestVisits() {
+  if (DEMO || !sb) return { rows: [], error: null };
+  try {
+    const { data, error } = await sb.from("guest_visits").select("*").order("created_at", { ascending: false }).limit(50);
+    return { rows: data || [], error: error || null };
+  } catch (e) { return { rows: [], error: e }; }
+}
+function eaDeviceLabel(ua) {
+  const s = String(ua || "");
+  const os = /Android/i.test(s) ? "أندرويد" : /iPhone/i.test(s) ? "آيفون" : /iPad/i.test(s) ? "آيباد" : /Windows/i.test(s) ? "ويندوز" : /Macintosh|Mac OS/i.test(s) ? "ماك" : /Linux/i.test(s) ? "لينكس" : "جهاز غير معروف";
+  const br = /Edg\//i.test(s) ? "Edge" : /Chrome\//i.test(s) ? "كروم" : /Firefox\//i.test(s) ? "فايرفوكس" : /Safari\//i.test(s) ? "سفاري" : "";
+  return br ? os + " • " + br : os;
+}
 async function setApproval(userId, approve) {
   if (DEMO) {
     const users = demoUsers();
@@ -2002,10 +2016,21 @@ async function renderAdmin() {
     ${pushOn ? `<p class="muted">الحفظ في السيرفر: <b>${pushServerTxt}</b></p>` : ""}
     <p class="muted">تعمل على أندرويد (كروم) حتى لو التطبيق مغلق. على آيفون تعمل فقط إذا ثبّت التطبيق على الشاشة الرئيسية (iOS 16.4+).</p>
     <button class="btn navy" id="eaPushBtn" onclick="eaPushToggle()">${pushOn ? "🔕 إيقاف الإشعارات" : "🔔 تفعيل إشعارات طلبات الانضمام"}</button></div>`;
+  const guests = await loadGuestVisits(); // زيارات الضيوف (بدون تسجيل) — تظهر للأدمن فقط
+  const guestRows = guests.rows || [];
+  const guestUnique = new Set(guestRows.map((g) => g.guest_id)).size;
+  const guestToday = guestRows.filter((g) => new Date(g.created_at).toDateString() === new Date().toDateString()).length;
+  const guestsCard = `<div class="card" id="eaGuestsCard" style="border:2px solid #0ea5e9;margin:12px 0"><h3>👀 الضيوف — من دخل بدون تسجيل</h3>
+    ${guests.error ? `<p class="muted">⚠️ تتبع الضيوف غير مفعّل بعد — شغّل ملف part17 في Supabase SQL Editor مرة واحدة وسيظهر هنا كل من يدخل كضيف.</p>`
+      : guestRows.length ? `<p class="muted">زيارات اليوم: <b>${guestToday}</b> • ضيوف مختلفون (آخر 50 زيارة): <b>${guestUnique}</b></p>
+    ${guestRows.slice(0, 15).map((g) => `<p class="muted">• ضيف <b dir="ltr">#${esc(String(g.guest_id || "").replace(/^g-/, ""))}</b> — ${esc(eaDeviceLabel(g.device))} • ${timeAgo(g.created_at)}</p>`).join("")}`
+      : `<p class="muted">لا زيارات ضيوف مسجلة بعد — أول من يدخل كضيف سيظهر هنا.</p>`}
+    </div>`;
   const html = `<div class="card"><h2>👑 لوحة الأدمن — ${esc(APP_CONFIG.APP_NAME_AR)}</h2>
     <p class="muted">أنت الأدمن. الأعضاء المعتمدون: <b>${board.length}/${APP_CONFIG.MAX_USERS}</b> • بانتظار الموافقة: <b>${pending.length}</b></p>
     ${diagHTML}
     ${pushCard}
+    ${guestsCard}
     ${pending.length ? pending.map((u) => `<div class="task-row"><div><b>${esc(u.username)}</b><span class="muted">${esc(u.email)} • مستوى: ${esc(levelOf(u.level).nameAr)} • ${timeAgo(u.created_at)}</span></div><div><button class="btn small green" onclick="approveUser('${u.id}',true)">اعتماد ✅</button><button class="btn small ghost" onclick="approveUser('${u.id}',false)">رفض ❌</button></div></div>`).join("") : `<p class="muted">✅ لا طلبات بانتظار الموافقة.</p>`}
     <h3 style="margin-top:12px">👥 الأعضاء المعتمدون</h3>
     ${board.map((u) => `<p class="muted">• ${esc(u.username)} — ${u.xp || 0} XP • ${(u.lessons_completed || []).length} دروس • 🔥 ${u.streak || 0} ${u.is_admin ? "👑 أدمن" : ""}</p>`).join("") || "<p class='muted'>لا أحد بعد.</p>"}
